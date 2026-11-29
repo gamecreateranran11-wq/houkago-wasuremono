@@ -677,6 +677,9 @@
   .bub.me { align-self: flex-end; align-items: flex-end; } .bub.me p { background: #3b5f4a; color: #eef3ea; }
   /* 起動と再開の読みこみ中は、ゲームの画面（時計や調べる場所）を見せない */
   .veil { position: fixed; inset: 0; z-index: 1000; background: var(--ground); }
+  /* 2026-11-29 作者の指示：スマホは縦向きだけに対応。横向きにしたら、縦向きにするよう知らせる（「このまま遊ぶ」で閉じられる） */
+  .rotate-hint { display: none; position: fixed; inset: 0; z-index: 3000; background: var(--ground, #e7dcc6); color: var(--ink, #2a2420); flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 16px; text-align: center; line-height: 1.9; font-size: 15px; }
+  @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { body:not(.rotate-ok) .rotate-hint { display: flex; } }
   .veil-err { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(86vw, 420px); text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; font-size: 14px; line-height: 1.8; }
   .net-toast { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 1001; width: max-content; max-width: 90vw; box-sizing: border-box; padding: 7px 14px; font-size: 12.5px; line-height: 1.6; color: #fbf7ee; background: rgba(40, 32, 44, .92); pointer-events: none; }
   .walk-toast { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 1001; width: max-content; max-width: 90vw; box-sizing: border-box; padding: 7px 14px; font-size: 12.5px; line-height: 1.6; color: #fbf7ee; background: rgba(40, 32, 44, .92); pointer-events: none; }
@@ -967,6 +970,7 @@
 <div id="veil" class="veil"><div class="loading" aria-live="polite">Now Loading<span>.</span><span>.</span><span>.</span><small class="load-note">通信環境により、時間がかかる場合があります</small></div><div id="veilErr" class="veil-err" role="alert" hidden><p style="margin:0">通信エラーが発生しました。<br>通信環境を確認して、<br>もう一度読み込んでください。</p><button type="button" class="btn" onclick="location.reload()">もう一度読み込む</button></div></div>
 <div id="walkToast" class="walk-toast" role="status" hidden></div>
 <div id="netToast" class="net-toast" role="status" hidden>通信エラーが発生しました。<br>通信環境を確認してください。</div>
+<div id="rotateHint" class="rotate-hint" role="alert"><p style="margin:0">このゲームは、スマホでは縦向きで遊ぶように作られています。<br>画面を縦向きにしてください。</p><button type="button" class="btn" onpointerup="event.stopPropagation(); document.body.classList.add('rotate-ok')" onclick="event.stopPropagation(); document.body.classList.add('rotate-ok')">このまま遊ぶ</button></div>
 <div id="app">
   <header class="bar">
     <div class="clock">
@@ -4032,10 +4036,10 @@
           e.style.left = bx + 'px'; e.style.top = by + 'px'; e.style.visibility = '';
           const me = { x: bx, y: by, w, h }; rainLive.push(me);
           e._live = me; }
-        const hold = (1700 + Math.random() * 1600) * r;
+        const hold = (1450 + Math.random() * 1350) * r;
         setTimeout(() => e.classList.add(pick(['out-fade', 'out-blur', 'out-sink', 'out-drift'])), hold);
         setTimeout(() => { e.remove(); rainLive = rainLive.filter(q => q !== e._live); }, hold + 1500);
-        await sleep(fast ? 90 : (800 + Math.random() * 900) * r);
+        await sleep(fast ? 90 : (640 + Math.random() * 720) * r);   // 2026-11-29 作者の指示：普通の速さで1分〜1分30秒に（前は約1分20秒）
       }
       await sleep(fast ? 100 : 900 * r);
       clearInterval(rainT);
