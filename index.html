@@ -1740,6 +1740,14 @@
     setTimeout(() => { if (!veilResume && !veilFailed) { veil.hidden = true; } }, 30);   // 絵と文章が画面に出てから幕を上げる
   }
   // 通信エラー：読みこみの幕が出ているときは幕の中に、遊んでいる最中は画面の上に小さく出す（オフライン版では出さない）
+  // 2026-11-29 デバッグ：通信が不安定なとき、読み込めなかった絵が欠けたまま残っていた。失敗した絵は、間をだんだん長くあけて5回まで（1分くらい）読み込み直す
+  document.addEventListener('error', e => {
+    const im = e.target; if (!(im instanceof HTMLImageElement)) return;
+    const src = im.getAttribute('src') || ''; if (!/(^|\/)img\//.test(src)) return;
+    const n = im.dataset.retrySrc === src ? +(im.dataset.retry || 0) : 0; if (n >= 5) return;
+    im.dataset.retrySrc = src; im.dataset.retry = n + 1;
+    setTimeout(() => { if (im.getAttribute('src') === src) { im.removeAttribute('src'); im.setAttribute('src', src); } }, [2000, 4000, 8000, 15000, 30000][n]);
+  }, true);
   function netFail() {
     if (document.documentElement.classList.contains('offline')) return veilOff();
     if (!veil.hidden) {
@@ -2689,7 +2697,18 @@
   // 通信量を減らす（2026-11-13 作者の指示）：第五章より後でしか流れない曲（屋上『深淵からの声』・TRUE『黎明に肩を並べて』・決別『分かたれる道』・TRUEのエンドロール『淡光に重ね合う手』）は、
   // はじめに取り寄せず、第五章に入ったときに取り寄せる。BAD1『終わらない放課後』はどの章でもなりうるので、はじめから取り寄せる
   const LATE_BGM = new Set(['roofCore', 'unravelTrue', 'farewell', 'lastBell']);
-  const fetchLateBgm = () => { if (P.bgmLazy) return; try { LATE_BGM.forEach(fetchFileBgm); } catch (e) {} };   // 通信を節約する設定のときは、流れるときに取り寄せる
+  // 2026-11-29 デバッグ：初めて遊ぶとき、タイトルで曲を11曲まとめて取り寄せていたため、最初の部屋の絵が出るまで45〜75秒かかっていた。
+  // 曲は一度に1曲ずつ、部屋の絵が出てから順に取り寄せる（流れる曲は、その場で取り寄せるので、待たずに鳴る）
+  const bgmQueue = []; let bgmQueueOn = false, bgmQueueGo = false;
+  function queueBgm(names) { names.forEach(n => { n = fileKey(n); if (!fileBytes[n] && !bgmQueue.includes(n)) bgmQueue.push(n); }); runBgmQueue(); }
+  async function runBgmQueue() {
+    if (bgmQueueOn || !bgmQueueGo) return; bgmQueueOn = true;
+    while (bgmQueue.length) { const n = bgmQueue.shift(); try { await fetchFileBgm(n); } catch (e) {} await new Promise(r => setTimeout(r, 400)); }
+    bgmQueueOn = false;
+  }
+  const startBgmQueue = () => { if (bgmQueueGo) return; bgmQueueGo = true; runBgmQueue(); };
+  setTimeout(startBgmQueue, 30000);   // タイトルのまま30秒たったら、取り寄せ始める
+  const fetchLateBgm = () => { if (P.bgmLazy) return; try { queueBgm([...LATE_BGM]); } catch (e) {} };   // 通信を節約する設定のときは、流れるときに取り寄せる
   function fetchFileBgm(name) {
     name = fileKey(name);
     if (!fileBytes[name]) { fileBytes[name] = fetch(FILE_BGM[name].src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); fileBytes[name].catch(() => { delete fileBytes[name]; }); }
@@ -2718,7 +2737,7 @@
     if (master && master.gain.value < MASTER_GAIN * 0.99) unmute();
     if (name && !P.heard[name]) { P.heard[name] = true; saveP(); }
     let a; try { a = audio(); } catch (e) { return; }
-    try { loadFileBgm('explore').then(() => loadFileBgm('musicbox')).catch(() => {}); if (!P.bgmLazy) Object.keys(FILE_BGM).filter(k => !LATE_BGM.has(fileKey(k))).forEach(fetchFileBgm); } catch (e) {}   // 探索の曲はタイトルのうちにほどいておく（始めてすぐ鳴るように）。何度も流れる『ひとかけらの希望』も続けてほどく。他の曲は中身だけ取り寄せておく
+    try { loadFileBgm('explore').then(() => loadFileBgm('musicbox')).catch(() => {}); if (!P.bgmLazy) queueBgm(Object.keys(FILE_BGM).filter(k => !LATE_BGM.has(fileKey(k)))); } catch (e) {}   // 探索の曲はタイトルのうちにほどいておく（始めてすぐ鳴るように）。何度も流れる『ひとかけらの希望』も続けてほどく。他の曲は中身だけ取り寄せておく
     if (bgmPos && bgmPos.stop == null) bgmPos.stop = a.currentTime;
     const resumeAt = resume && name && bgmPos && bgmPos.key === fileKey(name) && bgmPos.stop != null ? bgmPos.off + (bgmPos.stop - bgmPos.t0) : null;
     if (bgmGain) { const g = bgmGain, src = bgmSrc; g.gain.setTargetAtTime(0, a.currentTime, 0.4); setTimeout(() => { try { g.disconnect(); if (src) src.stop(); } catch (e) {} }, 2500); }
@@ -8822,7 +8841,7 @@
     $('#portrait').removeAttribute('src');
     bg.src = `img/${C.bg}.webp`;
     sit.src = `img/${C.sit.src}.webp`; sit.setAttribute('style', C.sit.style);
-    const ready = Promise.all([...[bg, sit].map(i => i.decode().catch(() => {})), FONTS_READY]).then(() => { if (C.id !== id) return; $('#loading').hidden = true; if (show) scene.style.visibility = ''; requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.remove('reset'))); });
+    const ready = Promise.all([...[bg, sit].map(i => i.decode().catch(() => {})), FONTS_READY]).then(() => { if (C.id !== id) return; $('#loading').hidden = true; if (show) scene.style.visibility = ''; setTimeout(startBgmQueue, 3000); requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.remove('reset'))); });
     const lo = $('#leftover');
     if (C.leftoverImg) { lo.innerHTML = `<img src="img/${C.leftoverImg}.webp" alt="" style="width:100%;height:100%;display:block">`; lo.setAttribute('style', 'inset:0;width:100%;height:100%;background:none;box-shadow:none;display:none'); }
     else { lo.innerHTML = ''; lo.setAttribute('style', C.leftover + ';display:none'); }
