@@ -18,16 +18,21 @@ function sync() {
     let m;
     try { const r = await fetch(keyOf('assets.json'), { cache: 'no-store' }); if (!r.ok) throw 0; m = await r.json(); }
     catch (e) { return null; }                                   // 通信できない：しまってあるものをそのまま使う
-    const oldRes = await c.match(keyOf('assets.json')), old = oldRes ? await oldRes.json() : { files: {} };
+    // 2026-11-29 デバッグ：しまってある一覧が壊れていたり、しまう場所が書き込めない状態だと、ここで止まってページが開けなくなっていた。
+    // 何かうまくいかなくても止めずに、通信で取り寄せる側へ回す
+    let old = { files: {} };
+    try { const oldRes = await c.match(keyOf('assets.json')); if (oldRes) old = await oldRes.json(); } catch (e) {}
+    if (!old || !old.files) old = { files: {} };
     for (const req of await c.keys()) {
       const p = rel(req.url);
       if (p == null || p === 'assets.json') continue;
       const name = p === '' ? 'index.html' : p;
-      if (!(name in m.files) || m.files[name] !== old.files[name]) await c.delete(req);
+      if (!(name in m.files) || m.files[name] !== old.files[name]) { try { await c.delete(req); } catch (e) {} }
     }
-    await c.put(keyOf('assets.json'), new Response(JSON.stringify(m), { headers: { 'Content-Type': 'application/json' } }));
+    try { await c.delete(keyOf('assets.json')); } catch (e) {}
+    try { await c.put(keyOf('assets.json'), new Response(JSON.stringify(m), { headers: { 'Content-Type': 'application/json' } })); } catch (e) {}
     return m;
-  })();
+  })().catch(() => { syncing = null; return null; });
   return syncing;
 }
 // 新しく開いたときは、一覧をもう一度見る（10分以上たっていれば）
@@ -36,11 +41,16 @@ function freshSync() { if (Date.now() - syncedAt > 600000) { syncing = null; syn
 const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
 
 async function cacheFirst(req, key) {
-  const c = await caches.open(CACHE);
-  const hit = await c.match(key);
+  let c = null, hit = null;
+  try { c = await caches.open(CACHE); hit = await c.match(key); } catch (e) {}
   if (hit) return hit;
-  const res = await fetch(req);
-  if (res.ok && res.status === 200) c.put(key, res.clone()).catch(() => {});
+  // 2026-11-29 デバッグ：通信が不安定なとき、1回失敗しただけで絵が読めないままになっていた。少し間をあけて2回まで取り寄せ直す
+  let res;
+  for (let i = 0; ; i++) {
+    try { res = await fetch(req); break; }
+    catch (err) { if (i >= 2) throw err; await new Promise(r => setTimeout(r, 1500 * (i + 1))); }
+  }
+  if (c && res.ok && res.status === 200) c.put(key, res.clone()).catch(() => {});
   return res;
 }
 
@@ -61,17 +71,17 @@ self.addEventListener('fetch', e => {
   // 2026-11-23：本編のページだけ。後日談の試遊版（aftertale/…）など、ほかのページはそのまま通す
   if (p === '' || p === 'index.html') {
     e.respondWith((async () => {
-      await withTimeout(freshSync(), 4000);
-      const c = await caches.open(CACHE), key = keyOf('index.html');
-      const hit = await c.match(key);
+      const key = keyOf('index.html');
+      let c = null, hit = null;
+      try { await withTimeout(freshSync(), 4000); c = await caches.open(CACHE); hit = await c.match(key); } catch (e) {}
       if (hit) return hit;
-      try { const r = await fetch(key, { cache: 'no-cache' }); if (r.ok) c.put(key, r.clone()); return r; }
-      catch (err) { return hit || Response.error(); }
+      try { const r = await fetch(key, { cache: 'no-cache' }); if (r.ok && c) c.put(key, r.clone()).catch(() => {}); return r; }
+      catch (err) { return fetch(req).catch(() => Response.error()); }
     })());
     return;
   }
   // 絵・曲：しまってあればそれを使う。なければ取り寄せてしまう
   if (/^(img|snd)\//.test(p)) {
-    e.respondWith((async () => { await withTimeout(sync(), 3000); return cacheFirst(req, keyOf(p)); })());
+    e.respondWith((async () => { try { await withTimeout(sync(), 3000); } catch (err) {} try { return await cacheFirst(req, keyOf(p)); } catch (err) { return fetch(req); } })());
   }
 });
