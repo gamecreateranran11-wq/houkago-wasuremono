@@ -307,7 +307,7 @@
   .card-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fbf8f0; color: #2a2a2a; }
   .card-table th, .card-table td { border: 1px solid #b9b2a2; padding: 2px 4px; text-align: center; }
   #scene.room-dark #sitFig, #scene.room-dark #sitChair { filter: url(#fRoomDark); }
-  #scene.room-dark #portrait, #scene.room-dark #portraitGlint, #scene.room-dark #guestFig, #scene.room-dark #guestGlint { filter: url(#fRoomDarkP); }   /* 2026-11-10：立ち絵・座り絵（消えた後に来るミオも）は見づらいので、部屋よりワントーン明るく（作者の指示） */
+  #scene.room-dark #portrait, #scene.room-dark #portraitGlint, #scene.room-dark #guestFig, #scene.room-dark #guestGlint { filter: url(#fRoomDarkP); }   /* 2026-11-10：立ち絵・座り絵（消えた後に来るミオも）は見づらいので、部屋よりワントーン明るく（作者の指示）。2026-12-16：5章の立ち絵に保健室の光の色を焼き込んだので、fRoomDarkP はその分を割り戻し、作者の指示で前の消灯時よりワントーン（1.2倍）明るくした値（元は .76 .66 .68） */
   #scene.room-dark #sitFig.pretoned { filter: none; }
   /* 2026-11-19 作者の指示：保健室が暗いときも、立ち絵が出ている間は部屋の中の座り絵をもうワントーン暗くする */
   #scene.sitdim.room-dark #sitFig { filter: url(#fRoomDark) brightness(.6) saturate(.8); }
@@ -1021,7 +1021,7 @@
       <img id="portrait" class="portrait" alt="">
       <img id="portraitGlint" class="portrait glint" alt="" aria-hidden="true">
       <img id="portraitSpark" class="portrait spark" alt="" aria-hidden="true">
-      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fRoomDark" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".64 0 0 0 0  0 .54 0 0 0  0 0 .56 0 0  0 0 0 1 0"/></filter><filter id="fRoomDarkP" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".76 0 0 0 0  0 .66 0 0 0  0 0 .68 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_art" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.89 0 0 0 0  0 0.8 0 0 0  0 0 0.68 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_music" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.84 0 0 0 0  0 0.67 0 0 0  0 0 0.5 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_library" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.83 0 0 0 0  0 0.83 0 0 0  0 0 0.89 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_gym" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.64 0 0 0 0  0 0.62 0 0 0  0 0 0.92 0 0  0 0 0 1 0"/></filter></svg>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fRoomDark" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".64 0 0 0 0  0 .54 0 0 0  0 0 .56 0 0  0 0 0 1 0"/></filter><filter id="fRoomDarkP" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".8321 0 0 0 0  0 .8182 0 0 0  0 0 .9067 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_art" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.89 0 0 0 0  0 0.8 0 0 0  0 0 0.68 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_music" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.84 0 0 0 0  0 0.67 0 0 0  0 0 0.5 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_library" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.83 0 0 0 0  0 0.83 0 0 0  0 0 0.89 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_gym" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.64 0 0 0 0  0 0.62 0 0 0  0 0 0.92 0 0  0 0 0 1 0"/></filter></svg>
       <img class="chime-cg" src="img/chime_sky.webp" alt="17:00の空。チャイムが響いている" aria-hidden="true">
     </div>
   </div>
@@ -4003,9 +4003,9 @@
     // 崩した字（読めない）：5人が浴びてきた、読ませられないほどの言葉（2026-11-19 作者の指示：もっと不適切な言葉も含まれていそうな感じに。長さをばらけさせる）
     // ミオが中学で／ツムギがクラスのグループから受けたいじめの言葉と、ケイの顧問の怒鳴り声。読める字の言葉とは重ねない
     const crushed = ['菌が移る', '死ね', '消えろ', 'うざ', 'ブス', 'ゴミ', 'クズ', '学校来んな', '近寄んなよ', 'お前がいると空気が腐るんだけど', '生きてて恥ずかしくないの？', 'あなたは人間じゃない',   // 2026-12-15 読める字から移した（主人公が浴びた言葉に読まれないように。企画書02）
-                     'ぶっ殺すぞ', 'カスが', '脳みそ入ってんのか', '親の顔が見てみてえわ', '二度とコートに立つな'];   // ケイの顧問（2026-11-19 作者の指摘：前の言葉は読めない字としては弱かった）
+                     'ぶっ殺すぞ', '殴られたいのか', 'ナメてんのか', '何回言わせんだよ、おい', 'カスが', '脳みそ入ってんのか', '親の顔が見てみてえわ', '二度とコートに立つな'];   // ケイの顧問（2026-11-19 作者の指摘：前の言葉は読めない字としては弱かった）
     const longs = [['そんなんじゃ社会で通用しない', 'neg'], ['誰も相手にしないよ', 'neg'], ['いてもいなくても同じ', 'neg'],   /* 3章でミオが黒板に書き、ツムギが受けた言葉（2026-11-19 作者の指示：読める字で） */ ['みんな本当は汚いって思ってるよ', 'neg'], ['みんなあなたのこと嫌ってるよ', 'neg'],
-                   ['殴られたいのか', 'neg'], ['やる気がないなら辞めろ', 'neg'], ['ナメてんのか', 'neg'], ['何回言わせんだよ、おい', 'neg'],   /* ケイの顧問（2026-11-19 作者の指示。「やる気がないなら辞めろ」は部誌の赤ペンの言葉に合わせた） */ ['なんでそんなことするの', 'sei'], ['普通に考えれば分かるでしょ', 'sei'], ['嫌なら言えばいいじゃん', 'sei'], ['ヘラヘラするな', 'neg'], ['あなたには無理', 'neg'], ['出て行け', 'neg'],
+                   ['やる気がないなら辞めろ', 'neg'],   /* ケイの顧問（部誌の赤ペンの言葉）。2026-12-17 作者の指示：ケイが本文で話していない「殴られたいのか」「ナメてんのか」「何回言わせんだよ、おい」は崩した字へ移した */ ['なんでそんなことするの', 'sei'], ['普通に考えれば分かるでしょ', 'sei'], ['嫌なら言えばいいじゃん', 'sei'], ['ヘラヘラするな', 'neg'], ['あなたには無理', 'neg'], ['出て行け', 'neg'],
                    ['もう手遅れだ', 'neg'], ['最低の人間だね', 'neg'], ['お前なんかいらない', 'neg'], ['お前のせいだ', 'neg'],
                    ['心配してほしいだけでしょ', 'neg'], ['みんなはできるのに', 'sei'], ['真面目にやってる？', 'sei'], ['お姉ちゃんはできたのに', 'sei'], ['ハルくんの分まで生きなきゃね', 'nag'], ['頼まれてくれるよね？', 'sei'], ['お前のことなんてどうでもいい', 'neg'], ['そういうのめんどくさい', 'neg'], ['お前には言われたくない', 'neg'], ['あなたならできるよ', 'nag'], ['頑張って', 'nag'], ['笑ってれば大丈夫', 'nag'], ['あなたは強い子だから', 'nag']];
     // 自分が章の対話で選んだ言葉も、言われてきた言葉に混ざって降ってくる（初めの3つより後ろに）
@@ -4223,9 +4223,9 @@
                     '（覚えてもらうほどの名前じゃない）']);
     await roofVoid(['最終下校のチャイムの少し前。', '東の階段を上って屋上の扉を開けた。', 'フェンスの前で手帳の名前のページを開いた。', '……そこから先は覚えていない。']);
     try { loadFileBgm('roofCore'); } catch (e) {}   // 雨の曲を、空が暗くなる前にほどいておく
-    await say(['風が急に冷たくなった。', '夕日が黒い雲に飲まれていく。……空が音を立てて暗くなる。']);
+    await say(['足先から、冷たい感覚が広がっていく。', '……胸の奥まで凍えていく。', '目を閉じた。']);   // 2026-12-17 作者の指示：屋上の雨は心象風景。目を閉じてから開けるまでの間だけ降る（現実の天気として言い切らない。前触れも風や空ではなく体の感覚で）
     windSE(false, 3); await darkSwap('rooftop_rain'); rainSE(true); bgm('roofCore', 4); try { loadFileBgm('lastBell'); } catch (e) {}   // エンディングの曲も、屋上の間にほどいておく
-    await say(['目を開けると、雨だった。', '大粒の雨が屋上を打っている。……いつから降っていたのか分からない。', '手帳の白い行が雨に濡れていく。',
+    await say(['まぶたの裏で、雨が降っていた。', '大粒の雨が屋上を打っている。……いつから降っていたのか分からない。', '手帳の白い行が雨に濡れていく。',
                '雨の音に混じって言葉が降ってきた。', '今日、五人が打ち明けてくれた言葉。……それから自分がどこかで言われてきた言葉。']);
     const said = saidForRoof();
     const soft = [['苦しいのはあなただけじゃないよ', 'sei'], ['簡単に泣かない方がいいよ', 'sei'], ['一時の感情に流されないようにね', 'sei'], ['もったいないよ', 'sei'],
@@ -4272,7 +4272,7 @@
     // もう一人の自分（心の声を形にしたもの。そこに本当にいるわけではない）
     await say(['……雨の音が遠くなっていく。']);
     rainSE(false, 2.5); await darkSwap('rooftop'); $('#scene').classList.add('roof-wind');
-    await say(['気がつくと、雨は上がっていた。', '夕日はまだ山の稜線にかかっている。……さっきと同じ高さに。', '濡れていたはずの手帳も乾いていた。']);
+    await say(['目を開けた。', '雨はどこにも降っていなかった。屋上の床も、手帳も乾いたままだ。', '夕日はまだ山の稜線にかかっている。……目を閉じる前と、ほとんど変わらない高さに。']);
     await say(['顔を上げると、フェンスの向こうの縁に誰かが立っている気がした。', '自分と同じ顔をしていた。',
                [O, '……五人は救えたのに。自分のことは救えないんだね'], [O, '名前も書けないくせに'],
                '（……書けないんじゃない）', '（書いていい名前だと思えないだけだ）',
@@ -4291,7 +4291,7 @@
                [[O, '……それ、言われてきた言葉だよね'], [O, '普通になれないから、ここにいるんじゃないの']],
                [[O, '……これから？'], [O, '今までずっと地獄だったのに、それをまだ何十年も続けろっていうの'], [O, 'それ、誰かに言われた言葉でしょ。……綺麗事だよ']],
                [[O, '……分からないなら、放っておけばいいのに'], [O, 'みんなそうしてきた'], [O, '……なのに、聞くの？']],
-               [[O, '……やっと、言えたね'], [O, 'ずっとそう思ってたんだから'], '雨が手帳の白い6行目をにじませていた。']][t]);
+               [[O, '……やっと、言えたね'], [O, 'ずっとそう思ってたんだから'], '手帳の白い6行目が、ひどく遠く見えた。']][t]);
     // 助けることへの揺らぎ（2026-10-30）：頼まれずに手を出したのはエゴだったかもしれない／中途半端な言葉はかえって追い詰める／助ける側にも相応の責任と覚悟が問われることがある（「最後まで」とは言い切らない）。
     // 自分で選ばず、周りの決めたとおりに生きてきた主人公が、今度は頼まれずに五人の心に手を入れたかもしれない、という裏返し。是非は作中で断定しない。五人が自分から来たことと、ケイの「俺が、そうしたいだけ」の後、主人公が自分の動機を認めるところまで（五人の感謝は書かない。感謝はほどけた周回の結果論で、他の分岐で五人がどう思っていたかは分からない）
     // 2026-11-16 作者の指示：前向きな言葉を選んだ直後に主人公が自分で疑うと不自然。もう一人の自分に聞かれて、初めて答えられないと気づく
@@ -4336,7 +4336,7 @@
     // 2026-11-10 作者の決定：屋上の一枚絵（A）。5章の結末（まっすぐ／ぎこちない／決別）で、ミオとツムギの立ち位置がちがう絵を出す（差分ができるまでは、まっすぐの周回だけ）
     // 2026-11-16 作者の指示：絵は「足音がいくつも重なる。」の後に出し、閉じてから「振り返ると、……五人が立っていた。」へ続ける
     { const id = { straight: 'roof_five', awk: 'roof_five_awk', split: 'roof_five_split' }[kind];
-      if (ROOF_FIVE_READY[kind]) await cgShow(id, '雨上がりの夕焼けの屋上。少し離れた所で五人が立ち止まり、こちらを見つめている', ''); }
+      if (ROOF_FIVE_READY[kind]) await cgShow(id, '夕焼けの屋上。少し離れた所で五人が立ち止まり、こちらを見つめている', ''); }
     await say(['振り返ると、少し離れた所に五人が立っていた。', '息を切らして。名前も知らないはずの、こちらを見て。',
                '（……いなくなってからじゃないと、見つけてもらえないはずだったのに）',   // 2026-11-18 作者と決定：もう一人の自分の「いなくなってからじゃないと〜」が、ここで破られる
                ['ケイ', '……やっぱり、あんただ'], ['ツムギ', '放課後、保健室に来てくれた人……だよね'],
@@ -5144,7 +5144,7 @@
       // 2回目の絵が窓ではない物の章（windowImg2Once）は、2回目だけその絵にする。体育館の2回目の絵（ハヤトのいる窓）は、3回目以降もそのまま
       showCut(((second || (!first && !C.windowImg2Once)) && C.windowImg2) || C.windowImg || 'ci_window');
       if (first) {
-        await say([...(C.window1 || ['窓の外はずっと同じ空。校庭には誰もいない。']), ...(C.windowNote ? C.windowNote() : []), ...windowLine()]);
+        await say([...(C.window1 || ['窓の外には夏の空。校庭には誰もいない。']), ...(C.windowNote ? C.windowNote() : []), ...windowLine()]);
         R.know.add('window'); await tick();
       } else if (second) {
         // 2回目：その章だけの、窓回りの新しい情報
@@ -5154,7 +5154,7 @@
         R.know.add('window2'); await say(C.window2);
         if (win && sf.getAttribute('src') === `img/${C.sit.window}.webp`) crossSrcLoaded(sf, `img/${C.sit.src}.webp`);
         await tick();
-      } else await say(['窓の外の空は少しも動かない。']);
+      } else await say(['窓の外の空は、さっきからほとんど変わっていないように見えた。']);   // 2026-12-17 作者の指示：止まった空は、もしもの結末（終わらない放課後など）だけ。探索中は制限時間を感じさせる余地を残す
     },
     async clock() {
       showCut('clock');
@@ -5375,7 +5375,7 @@
           add(ITEM_INFO[p].name, '', () => say([`破られた絵の切れ端。持っているのは${pieces}枚。まだどこかに残りがありそうだ。`]), itemSrc(ITEM_INFO[p])));
       }
       if (R.items.has('painting')) add('空の絵', '', viewPainting, 'img/sky_torn.webp');
-      if (R.items.has('blue')) add('青い絵の具', 'blue', () => R.st === 'unraveled' ? ART.talk() : say(['青い絵の具のチューブ。この部屋で青いものはこれだけだ。', '（……今はこれを使うときじゃない気がする）']), 'img/item_blue.webp');
+      if (R.items.has('blue')) add('青い絵の具', 'blue', () => R.st === 'unraveled' ? ART.talk() : say(['青い絵の具のチューブ。端から何度も巻き上げられて、残りはわずかだ。', '（……今はこれを使うときじゃない気がする）']), 'img/item_blue.webp');
     },
     H: {
       async board() {
@@ -5403,12 +5403,12 @@
           R.know.add('notice'); await tick();
         } else if (!R.know.has('notice2')) {
           R.know.add('notice2');
-          await say(['金賞のリボンが日差しを受けて光っている。',
+          await say(['金賞のリボンの金色は、少し色あせていた。',   // 2026-12-16 作者の指摘：掲示板に日差しは当たらない
                      '画鋲が一つ外れて、貼り紙の端がめくれていた。……裏に鉛筆の小さな字がある。',
                      '「サクラ先輩の妹」じゃなくて、名前で呼ばれたい。',
                      '何度も消しゴムでこすった跡。']);
           await tick();
-        } else await say(['金賞のリボンが日差しを受けて光っている。裏の「名前で呼ばれたい」はめくれたままだ。']);
+        } else await say(['金賞のリボンは少し色あせている。裏の「名前で呼ばれたい」はめくれたままだ。']);
       },
       async trash() {
         if (!R.taken.trash) {
@@ -5512,7 +5512,7 @@
       async sink() {
         if (!R.taken.blue) {
           showCut('ci_sink');
-          await say(['筆洗いのバケツの底に青い絵の具のチューブが沈んでいた。', '拾い上げる。……この部屋で青いものはこれだけだ。']);
+          await say(['筆洗いのバケツの底に青い絵の具のチューブが沈んでいた。', '拾い上げる。……チューブは端から何度も巻き上げられていて、残りはもうわずかだった。']);
           R.taken.blue = true; await gotItem('blue'); await tick();
         } else { const nw = !R.know.has('sinkBrush'); R.know.add('sinkBrush'); await say(['乾いた筆が何本も立てかけてある。', 'どの柄にも小さく「ヒナ」と名前が書いてある。毛先がすり減って短くなるまで使い込まれていた。']); if (nw) await tick(); }
       },
@@ -6706,7 +6706,7 @@
   const LIBRARY = {
     // 図書室は特別教室棟の2階で、窓は西向き（本校舎も保健室も見えない）。5章のツムギ（保健室の窓からミオの帰り道を見送っていた）と対になる伏線
     windowImg: 'ci_window_library',   // 2階の窓（美術室・音楽室の3階より1階分低い。木々の茂みが窓の下を覆う）
-    window1: ['西向きの窓。すぐ外の木々の茂みの上にずっと同じ空が広がっている。', '木々の間から家並みが少しのぞき、その向こうに山並み。太陽は山の少し上にかかったまま、動かない。'],
+    window1: ['西向きの窓。すぐ外の木々の茂みの上に空が広がっている。', '木々の間から家並みが少しのぞき、その向こうに山並み。太陽は山の少し上にかかっている。'],
     windowNote: () => knewArt('recipe') ? ['（17時の空。……「ここにオレンジを一滴。入れすぎない」。ヒナならこの空をどう塗るだろう）'] : [],
     window2: ['窓の下の低い書架に、鉢植えが置いてある。土はまだ湿っていた。', '鉢に水やり当番の札が刺さっている。丸い字の「白石」は西日で薄くなっていた。', 'その下に細い字で「水野」。こちらの字はまだ新しい。'],
     clock2: ['時計の下に開館時間の札。「放課後　〜17:00」。', 'その下に小さな付箋が貼ってある。「7/15　当番　水野・伊藤」。……閉館の時刻を過ぎても残っているのは、ミオ一人だけらしい。'],
@@ -7342,7 +7342,7 @@
   const GYM = {
     // 体育館は本校舎の北（中庭をはさんで向かい）の別棟。西の高窓からは、すぐ下に部室棟と、その前の道が見える（校門は本校舎の向こうで見えない）
     windowImg: 'ci_window_gym', windowImg2: 'ci_window_gym2',
-    window1: ['高窓の外はずっと同じ空。すぐ下の部室棟の前の道にも誰もいない。'],
+    window1: ['高窓の外には夏の空。すぐ下の部室棟の前の道にも誰もいない。'],
     window2: ['高窓の外。部室棟の前の道の端にさっきはいなかった誰かがしゃがみ込んでいた。', '少し小柄な、制服姿の男子。……ずっと体育館のほうを見ている。'],
     clock2: ['時計の下に体育館の使用予定表が貼ってある。', '「7/15（火）　16:00〜17:15（片付け〜17:30）　A面：男子バレー部　B面：男子バスケットボール部」',
              '「17:30〜18:00　延長（大会前）：男子バスケットボール部　全面　片付け・鍵の返却：部長」', '延長の欄にだけ顧問の赤ペンで線が引かれていた。……今日の延長はなくなったらしい。'],
