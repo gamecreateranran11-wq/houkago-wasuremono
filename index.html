@@ -232,6 +232,43 @@
   .ov-card .howto { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; line-height: 1.7; }
   .ov-card .howto b { font-family: var(--serif); }
   .ov-card h3 { font-family: var(--serif); font-size: 16px; margin: 6px 0 0; }
+  /* 2026-12-18 作者の指示：遊び方・謎解きの難しさなどの説明文は、スマホ・タブレット・PCごとに読みやすい所で改行する。
+     文の中の ^s ^t ^p（LB()で br.lb-s／lb-t／lb-p に変える）が、それぞれスマホ（幅600px未満）・タブレット（指で触る画面）・PCでだけ改行になる。
+     1行に入る字数の目安：スマホ 本文15字・注記19字／タブレット（17px）本文24字・注記30字・項目の説明19字／PC（枠600px）本文30字・注記38字・項目の説明25字 */
+  br.lb { display: none; }
+  @media (max-width: 599px) { br.lb-s { display: inline; } }
+  @media (min-width: 600px) { br.lb-p { display: inline; } .overlay.expl .ov-card { max-width: 600px; } }
+  @media (min-width: 600px) and (pointer: coarse) {
+    br.lb-p { display: none; } br.lb-t { display: inline; }
+    .overlay.expl .ov-card { max-width: 520px; --base: 17px; --nbase: 13.5px; }
+  }
+  /* 2026-12-18 作者の指示：説明の画面はスクロールなしで読めるように収める。入りきらないときは fitExpl() が --fs（字の倍率）を下げ、
+     余白と行間も詰める（.tight）。字は本文13px・注記11px・見出し17pxより小さくしない（それでも入らない画面だけスクロール） */
+  .overlay.expl .ov-card { --fs: 1; }
+  .overlay.expl .ov-card p:not(.note):not(.eyebrow), .overlay.expl .howto { font-size: max(13px, calc(var(--base, 16px) * var(--fs))); }
+  .overlay.expl .note { font-size: max(11px, calc(var(--nbase, 12.5px) * var(--fs))); }
+  .overlay.expl .ov-card h2 { font-size: max(17px, calc(22px * var(--fs))); }
+  .overlay.expl .ov-card h3 { font-size: max(13px, calc(16px * var(--fs))); }
+  .overlay.expl .ov-card.tight { padding: 14px 16px; gap: 8px; }
+  .overlay.expl .ov-card.tight p, .overlay.expl .ov-card.tight .howto { line-height: 1.55; }
+  .overlay.expl:has(.ov-card.tight) { padding: 8px; }
+  .overlay.expl .ov-card.tight .row .btn { padding-top: 8px; padding-bottom: 8px; }
+  .overlay.expl .ov-card.tight .howto { gap: 4px; }
+  .overlay.expl .ov-card.tight h2 { padding-bottom: 4px; }
+  .overlay.expl .ov-card.tight h3 { margin-top: 2px; }
+  .overlay.expl .ov-card.tight .settings .set-row { padding: 6px 0; gap: 4px; }
+  .overlay.expl .ov-card.tight .settings .set-row:has(> .seg) { flex-direction: row; align-items: center; gap: 8px; }
+  .overlay.expl .ov-card.tight .settings .set-row:has(> .seg) > .set-label { flex: 0 0 6.5em; }
+  .overlay.expl .ov-card.tight .settings .set-row > .seg { flex: 1; }
+  .pg-nav { display: none; }
+  .ov-card.paged > .pg-nav { display: flex; }
+  .ov-card.paged > .xpg:not(.on) { display: none; }
+  .overlay.expl.stick-row .ov-card.tight > .row:last-child { margin: 0 -16px -14px; padding: 8px 16px 12px; }
+  .overlay.expl .howto li { display: grid; grid-template-columns: 5em 1fr; column-gap: 12px; }
+  @media (max-width: 599px) { .overlay.expl .howto li { display: block; } .overlay.expl .howto li b { margin-right: .6em; } }
+  /* 2026-12-18 作者の指示：スマホは欄が縦に長すぎたので、改行までの字数を倍にした（^s は文の切れ目だけ）。
+     その間は、言葉の途中で切れないよう、句読点と ^w・^t・^p の位置でだけ折り返す（一番細い画面でも、はみ出す時だけ途中で折る） */
+  @media (max-width: 599px) { .overlay.expl .ov-card p, .overlay.expl .howto span { word-break: keep-all; overflow-wrap: anywhere; } }
   .eyebrow { font-size: 12px; letter-spacing: .14em; color: var(--akane); }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   /* 2026-11-29 テストプレイ：遊び方・下書きを重ねる画面で、ボタンが画面の下に隠れてスクロールしないと見えなかった。長い画面ではボタンの列を画面の下に留める */
@@ -960,6 +997,10 @@
   .overlay.another-read .ov-card > * { flex-shrink: 0; }
   .overlay.another-read .another-text { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
   .overlay.another-read .cg { max-height: 30vh; object-fit: cover; }
+  /* 2026-12-18 作者の指示：前へ・次へ・目次は、ページを替えても同じ位置に。無いボタンの所は見えない場所取り（.a-hole）を置く */
+  .overlay.another-read .a-nav { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 8px; flex-wrap: nowrap; }
+  .overlay.another-read .a-nav #aNext { justify-self: start; white-space: nowrap; }
+  .overlay.another-read .a-nav .a-hole { visibility: hidden; pointer-events: none; }
 </style>
 
 <script>
@@ -1290,7 +1331,7 @@
         const [who, t, face] = Array.isArray(l) ? l : ['', l];
         const full = who ? `「${t}」` : t;
         spk.textContent = who; spk.hidden = !who;
-        setTalk(!!C && (who === C.name || (!who && !!face)), face);
+        talkFor(who, face, !!C && (who === C.name || (!who && !!face)));
         txt.classList.toggle('narr', !who); txt.textContent = full;
         addLog({ who, t: full }); markRead(readKey(who, t));
         lastSkipped = true; advance = null;
@@ -1312,7 +1353,7 @@
       $('#scene').classList.add('story');  // 文章を読んでいる間は探索用の目印を隠す
       spk.textContent = who; spk.hidden = !who;
       if (guest && who === guest.who && face && C && C.faces[face]) { guest.f = face; guestRender(); }
-      setTalk(!!C && (who === C.name || (!who && !!face && !(guest && face.startsWith('mio')))), face);
+      talkFor(who, face, !!C && (who === C.name || (!who && !!face && !(guest && face.startsWith('mio')))));
       txt.classList.toggle('narr', !who);
       chs.innerHTML = ''; more.hidden = true;
       const full = who ? `「${t}」` : t;
@@ -1406,13 +1447,14 @@
   // 場面の箱がスクロールされたら、すぐ元に戻す（overflow: clip がないブラウザ向け。2026-11-21 Museの報告）
   for (const el of document.querySelectorAll('.scene, .cutin')) el.addEventListener('scroll', () => { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } });
   if ($('#portrait')) new MutationObserver(() => { $('#scene').classList.toggle('sitdim', $('#portrait').classList.contains('show')); $('#scene').classList.toggle('sitsoft', !!(C && C.id === 'infirmary')); }).observe($('#portrait'), { attributes: true, attributeFilter: ['class'] });
-  function setTalk(on, f) {
+  function setTalk(on, f, src) {
     const faces = C ? C.faces : {};
     const pt = $('#portrait'), wasShown = pt.classList.contains('show');
     if (on) {
       // 表情の指定がなければ、話し続けている間は今の表情のまま。出し直すときは「ふつう」から
-      const want = f && faces[f] ? f : (wasShown ? face : 'normal');
-      const url = `img/${faceFile(want)}.webp`;
+      // src：屋上で話している子の絵（roofFile）。章の表情の表は使わない
+      const want = src ? 'roof:' + src : f && faces[f] ? f : (wasShown ? face : 'normal');
+      const url = src ? `img/${src}.webp` : `img/${faceFile(want)}.webp`;
       if (want !== face || pt.getAttribute('src') !== url) {
         face = want;
         const pre = FACE_CACHE[url];
@@ -1432,6 +1474,18 @@
     pt.classList.toggle('show', on);
     $('#scene').classList.toggle('talk', on);
   }
+  // 2026-12-17 作者の指示：屋上で五人が来てから、話している子の立ち絵を1人ずつ出す（地の文・心の声・もう一人の自分の言葉では外す。翌日の終業式では出さない）
+  // 絵は屋上の一枚絵の肌の色に合わせた掛け算（制作フォルダ_houkago/raw/roof_1217/build.py）。ケイは制服（後日談の試遊版の絵）
+  // ヒナ・ツムギは一枚絵と持ち物・ポーズが合わないので、描き直しができるまで出さない（チャッピー依頼リスト：保留）
+  let roofTalk = false;
+  const ROOF_WHO = { ケイ: 'kei', ソウタ: 'sota', ミオ: 'mio', ヒナ: 'hina', ツムギ: 'tsumugi' };
+  const ROOF_FACES = { kei: 'normal angry surprise crysmile smile', sota: 'normal sad crysmile', mio: 'normal down crysmile' };
+  function roofFile(who, f) {
+    if (!roofTalk || !C || C.id !== 'roof') return null;
+    const k = ROOF_WHO[who]; if (!k || !ROOF_FACES[k]) return null;
+    return `roof_${k}_${ROOF_FACES[k].split(' ').includes(f) ? f : 'normal'}`;
+  }
+  const talkFor = (who, face, plain) => { const rf = roofFile(who, face); if (rf) setTalk(true, null, rf); else setTalk(C && C.id === 'roof' && roofTalk ? false : plain, face); };
   // その場にいる子（ゲスト）の立ち絵：guestShow('mioDown') で出し、その子が話すと表情が変わる。guestHide() で消す
   let guest = null;
   function guestRender() {
@@ -1720,12 +1774,53 @@
   const ov = $('#overlay'), card = $('#ovCard');
   function openOverlay(html, cls = '', cardCls = 'ov-card') {
     ov.className = 'overlay ' + cls; card.className = cardCls; card.innerHTML = html; ov.hidden = false;
+    card.style.removeProperty('--fs'); delete card.dataset.pg; if (/\bexpl\b/.test(cls)) { fitExpl(); requestAnimationFrame(fitExpl); }   // 開いた後に中身を足す画面（設定の文字の速さなど）もあるので、次の描画の前にもう一度
     if (veilResume && (!replay || !replay.inputs.length)) veilOff();   // 再開の途中で答えを待つ画面が出たら、幕を上げる
     imgWait(card);   // 2026-11-18 作者の指示（Museのテストプレイ）：わすれものの詳細などの絵も、読み込み中は「読み込み中」を出す（アルバムだけだったのを全部に）
     wirePhoneBar(card);
     const f = card.querySelector('.primary, button'); if (f) f.focus({ preventScroll: true });
   }
   function closeOverlay() { ov.hidden = true; card.innerHTML = ''; }
+  // 説明の画面（expl）を、スクロールなしで画面に収める。字は CSS の下限より小さくならない
+  function fitExpl() {
+    if (ov.hidden || !ov.classList.contains('expl')) return;
+    const avail = () => { const cs = getComputedStyle(ov); return ov.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
+    const units = [...card.querySelectorAll(':scope > .xpg')], nav = card.querySelector(':scope > .pg-nav');
+    card.classList.remove('tight', 'paged'); card.style.setProperty('--fs', 1);
+    if (card.offsetHeight <= avail()) return;
+    card.classList.add('tight');
+    const h = avail(), FS = []; for (let f = 1; f >= 0.8 - 1e-6; f -= 0.025) FS.push(f.toFixed(3));
+    for (const f of FS) { card.style.setProperty('--fs', f); if (card.offsetHeight <= h) return; }
+    // 字を一番小さくしても入らないときは、ページに分ける。ページはなるべく少なく、その中で字はなるべく大きく
+    if (units.length < 2 || !nav) return;
+    card.classList.add('paged'); nav.innerHTML = '<button type="button">操作</button>';
+    const showSet = set => units.forEach((u, j) => u.classList.toggle('on', set.includes(j)));
+    const pack = () => {
+      const pages = []; let cur = [];
+      for (let j = 0; j < units.length; j++) {
+        const same = !cur.length || units[cur[0]].dataset.t === units[j].dataset.t;   // 「操作」と「しくみ」は同じページに混ぜない
+        if (same) { showSet([...cur, j]); if (card.offsetHeight <= h) { cur.push(j); continue; } }
+        if (!cur.length) return null;
+        pages.push(cur); cur = [j]; showSet(cur);
+        if (card.offsetHeight > h) return null;
+      }
+      pages.push(cur); return pages;
+    };
+    let pages = null;
+    for (let n = 2; n <= units.length && !pages; n++) for (const f of FS) { card.style.setProperty('--fs', f); const p = pack(); if (p && p.length <= n) { pages = p; break; } }
+    if (!pages) pages = units.map((_, j) => [j]);   // 一番小さい字でも入らないまとまりがある画面：まとまりごとのページ（その中はスクロール）
+    const names = pages.map(pg => [...new Set(pg.map(j => units[j].dataset.t))].join('・'));
+    const label = names.map((t, i) => names.filter(x => x === t).length > 1 ? t + (names.slice(0, i + 1).filter(x => x === t).length) : t);
+    nav.innerHTML = label.map((t, i) => `<button type="button" data-pg="${i}">${t}</button>`).join('');
+    const show = i => {
+      showSet(pages[i]); card.dataset.pg = i;
+      nav.querySelectorAll('[data-pg]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pg === i ? 'true' : 'false'));
+    };
+    nav.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { show(+b.dataset.pg); ov.scrollTop = 0; });
+    show(Math.min(+(card.dataset.pg || 0), pages.length - 1));
+  }
+  addEventListener('resize', fitExpl);
+  if (document.fonts) document.fonts.ready.then(fitExpl);
   // 読みこみの幕：起動してタイトルの絵が出るまでと、章の開始・続きからの再開で画面が整うまで、ゲームの画面を隠す
   const veil = $('#veil');
   let veilTimer = 0, veilResume = false, veilFailed = false, toastTimer = 0;
@@ -3519,45 +3614,53 @@
     R.hintLv[k] = lv + 1;
     await say([t.length > 1 ? `【ヒント ${lv + 1}／${t.length}】${t[lv]}` : `【ヒント】${t[0]}`]);
   };
+  // 説明文の改行：^s（スマホ）^t（タブレット）^p（PC）を、その端末でだけ改行する br に変える（組み合わせは ^st など）
+  // ^w は改行せず、スマホで折り返してよい位置（言葉の切れ目）。^s などの位置も、スマホでは折り返してよい位置になる
+  const LB = h => h.replace(/\^([stpw]+)/g, (_, f) => f === 'w' ? '<wbr>' : `<wbr><br class="lb ${[...f].map(c => 'lb-' + c).join(' ')}">`);
   // 遊び方：画面の操作と、チャイム・わすれものの仕組み
+  // 画面に入りきらないときは、.xpg のまとまりを入るだけ組み合わせてページに分ける（fitExpl。上のボタンで切り替え。名前は data-t）
   const HOWTO = `<p class="eyebrow">遊び方</p><h2>放課後のすごしかた</h2>
-    <ul class="howto">
-      <li><b>調べる</b>　部屋の気になる場所をタップします。調べるたびに、時計が3分進みます。</li>
-      <li><b>話す</b>　人物をタップします。話している間、時間は進みません。</li>
-      <li><b>持ち物</b>　拾った物は持ち物の欄に並びます。タップすると、見たり、使ったり、組み合わせたりできます。</li>
-      <li><b>ログ</b>　読んだ文章を読み返せます。</li>
-      <li><b>ヒント</b>　迷ったときに、次にすることを少しずつ教えてくれます。時間は進みません。</li>
-      <li><b>セーブ</b>　いつでも保存できます。オートセーブもあります。</li>
-      <li><b>メニュー</b>　既読スキップ・文字の速さ・音量・タイトルへ。「チャイムを待つ」を押すと、残りの時間を飛ばして、すぐにチャイムが鳴ります。</li>
-    </ul>
-    <h3>チャイム</h3>
-    <p>チャイムが鳴ると、時間が巻き戻ります。チャイムは一つの部屋で最大3回まで鳴ります。</p>
+    <div class="seg pg-nav"></div>
+    <div class="xpg" data-t="操作"><ul class="howto">
+      <li><b>調べる</b><span>部屋の気になる場所を^wタップします。^stp調べるたびに、^w時計が3分進みます。</span></li>
+      <li><b>話す</b><span>人物をタップします。^stp話している間、^w時間は進みません。</span></li>
+      <li><b>持ち物</b><span>拾った物は^w持ち物の欄に並びます。^stpタップすると、^w見たり、使ったり、^tpw組み合わせたりできます。</span></li>
+      <li><b>ログ</b><span>読んだ文章を読み返せます。</span></li>
+    </ul></div>
+    <div class="xpg" data-t="操作"><ul class="howto">
+      <li><b>ヒント</b><span>迷ったときに、^w次にすることを^tpw少しずつ教えてくれます。^st時間は進みません。</span></li>
+      <li><b>セーブ</b><span>いつでも保存できます。^stオートセーブもあります。</span></li>
+      <li><b>メニュー</b><span>既読スキップ・文字の速さ・^tw音量・タイトルへ。^stp「チャイムを待つ」を押すと、^tpw残りの時間を飛ばして、^twすぐにチャイムが鳴ります。</span></li>
+    </ul></div>
+    <div class="xpg" data-t="しくみ"><h3>チャイム</h3>
+    <p>チャイムが鳴ると、^w時間が巻き戻ります。^stpチャイムは一つの部屋で^w最大3回まで鳴ります。</p></div>
     <!--KEEP-->
     <!--SHUT-->
-    <p class="note">遊び方は、メニューからいつでも見られます。</p>`;
+    <p class="note">遊び方は、^wメニューからいつでも見られます。</p>`;
   // わすれものの説明は、初めて誰かが消えたあとから、遊び方に足す（最初に出すとネタバレになるため。2026-11-10 作者の指示）
   const KEEP_HOWTO = `<h3>わすれもの</h3>
-    <p>消えた子は「わすれもの」を残します。わすれものは、次の放課後へ持っていけます。</p>
-    <p>わすれものを持って放課後を初めからやり直すと、その子の心に届く言葉が見つかります。</p>`;
+    <p>消えた子は^w「わすれもの」を残します。^stpわすれものは、^w次の放課後へ持っていけます。</p>
+    <p>わすれものを持って^w放課後を初めからやり直すと、^tpwその子の心に届く言葉が^w見つかります。</p>`;
   // 閉め出しの説明も同じく、初めて閉め出されたあとから足す（2026-11-10 作者の指示）
   // わすれものに触れるのは、わすれものを手に入れたことがあるときだけ（2026-11-10 作者の指示）
   const hasKeep = () => Object.keys(P.shelf || {}).length > 0;
   const SHUT_HOWTO = () => `<h3>閉ざされた扉</h3>
-    <p>心を閉ざしたまま部屋から閉め出されると、この放課後の間は、その部屋に戻れません。${hasKeep() ? 'わすれものも残りません。' : ''}</p>
-    <p>閉ざされた扉も、次の放課後では、また開きます。調べたこと・話したことは、次に来たときも覚えています。</p>`;
-  const howtoHtml = () => HOWTO.replace('<!--KEEP-->', P.keepTold ? KEEP_HOWTO : '').replace('<!--SHUT-->', P.shutTold ? SHUT_HOWTO() : '');
+    <p>心を閉ざしたまま^w部屋から閉め出されると、^tpwこの放課後の間は、^wその部屋に戻れません。${hasKeep() ? '^tpwわすれものも残りません。' : ''}</p>
+    <p>閉ざされた扉も、^w次の放課後では、また開きます。^stp調べたこと・話したことは、^tw次に来たときも覚えています。</p>`;
+  const xpg = h => `<div class="xpg" data-t="しくみ">${h}</div>`;
+  const howtoHtml = () => LB(HOWTO).replace('<!--KEEP-->', P.keepTold ? xpg(LB(KEEP_HOWTO)) : '').replace('<!--SHUT-->', P.shutTold ? xpg(LB(SHUT_HOWTO())) : '');
   // 初めて閉め出されたときの説明画面（わすれものの説明と同じ要領）
   async function shutNote() {
     if (P.shutTold) return;
     P.shutTold = true; saveP();
-    await overlayWait(`<p class="eyebrow">しくみ</p><h2>閉ざされた扉</h2>
+    await overlayWait(LB(`<p class="eyebrow">しくみ</p><h2>閉ざされた扉</h2>
       ${SHUT_HOWTO().replace(/<h3>.*?<\/h3>/, '')}
-      <p class="note">この放課後は、このまま先へ進みます。この説明は、遊び方からも見られます。</p>`, '', ['続ける']);
+      <p class="note">この放課後は、このまま先へ進みます。^stpこの説明は、遊び方からも見られます。</p>`), 'expl', ['続ける']);
     closeOverlay();
   }
   async function showHowto(first) {
     P.howtoSeen = true; saveP();
-    await overlayWait(howtoHtml(), 'stick-row', [first ? '始める' : '閉じる']);
+    await overlayWait(howtoHtml(), 'stick-row expl', [first ? '始める' : '閉じる']);
     closeOverlay();
   }
   // メニュー・タイトルから開く遊び方：会話の途中でも開ける。閉じたら、開いていた画面をボタンの動きごとそのまま戻す（ログと同じ）。答えとして記録しない
@@ -3565,7 +3668,7 @@
   function openHowto(back) {
     const wasOpen = !ov.hidden ? [...card.childNodes] : null, wasCls = ov.className, wasCard = card.className;
     P.howtoSeen = true; saveP();
-    openOverlay(howtoHtml() + '<div class="row"><button type="button" class="btn primary" id="howtoClose">閉じる</button></div>', 'stick-row');
+    openOverlay(howtoHtml() + '<div class="row"><button type="button" class="btn primary" id="howtoClose">閉じる</button></div>', 'stick-row expl');
     $('#howtoClose').onclick = () => {
       if (back) return back();
       if (wasOpen !== null) { ov.className = wasCls; card.className = wasCard; card.replaceChildren(...wasOpen); }
@@ -3755,10 +3858,10 @@
   async function keepNote() {
     if (P.keepTold) return;
     P.keepTold = true; saveP();
-    await overlayWait(`<p class="eyebrow">しくみ</p><h2>わすれもの</h2>
-      <p>消えた子は「わすれもの」を残します。わすれものは、次の放課後へ持っていけます。</p>
-      <p>わすれものを持って放課後を初めからやり直すと、その子の心に届く言葉が見つかります。最初の放課後で、誰の心もほどけなくても大丈夫です。</p>
-      <p class="note">この放課後は、このまま先へ進みます。この説明は、遊び方からも見られます。</p>`, '', ['続ける']);
+    await overlayWait(LB(`<p class="eyebrow">しくみ</p><h2>わすれもの</h2>
+      <p>消えた子は^w「わすれもの」を残します。^stpわすれものは、^w次の放課後へ持っていけます。</p>
+      <p>わすれものを持って^w放課後を初めからやり直すと、^tpwその子の心に届く言葉が^w見つかります。^stp最初の放課後で、^tw誰の心もほどけなくても^w大丈夫です。</p>
+      <p class="note">この放課後は、このまま先へ進みます。^stpこの説明は、遊び方からも見られます。</p>`), 'expl', ['続ける']);
     closeOverlay();
   }
   async function vanish() {
@@ -3844,9 +3947,9 @@
   // 同意を聞く（初めて放課後に入るときに一度だけ。設定からいつでも変えられる）
   async function askTelemetry() {
     if (!TELEMETRY_URL || P.telemetry !== undefined) return;
-    const v = await uiWait(`<p class="eyebrow">始める前に</p><h2>遊び方の記録について</h2>
-      <p>作品をよりよくするために、どの章をどう遊んだか（章の始まりと終わり、結末、選んだ答えの種類など）の記録を送ってもよいですか？</p>
-      <p class="note">名前・主人公に付けた名前・選んだ文そのものは送りません。誰が遊んだかは分かりません。後から、タイトルの「設定」でいつでも止められます。</p>`, '', ['送ってもよい', '送らない']);
+    const v = await uiWait(LB(`<p class="eyebrow">始める前に</p><h2>遊び方の記録について</h2>
+      <p>作品をよりよくするために、^wどの章をどう遊んだか^tpw（章の始まりと終わり、結末、^tw選んだ答えの種類など）の^pw記録を^t送ってもよいですか？</p>
+      <p class="note">名前・主人公に付けた名前・^w選んだ文そのものは送りません。^stp誰が遊んだかは分かりません。^stp後から、タイトルの「設定」で^wいつでも止められます。</p>`), 'expl', ['送ってもよい', '送らない']);
     P.telemetry = v === 0; saveP();
     if (P.telemetry) tel('consent');
   }
@@ -4121,7 +4224,7 @@
     const kind = split ? 'split' : (P.cur.mtKind || 'straight');
     C = { ...INFIRMARY, id: 'roof', key: 'roof', name: '#roof', room: '屋上', faces: {} };
     $('#scene').setAttribute('aria-label', '屋上');   // 名前は誰の台詞とも一致しない印（地の文でも立ち絵を出さない）   // 屋上では立ち絵を出さない（5人は文と声だけ）
-    talkHold = false; guest = null; guestRender();
+    talkHold = false; guest = null; guestRender(); roofTalk = false;
     $('#inv').innerHTML = ''; $('#hsLayer').innerHTML = '';   // 保健室の持ち物と調べる場所は、屋上では出さない
     // 上の欄：時刻は18:30のまま。チャイムの残りとヒント・チャイムを待つ・セーブは使わない
     $('#clock').textContent = '18:30'; $('#remain').textContent = ''; $('#bells').style.visibility = 'hidden';
@@ -4338,33 +4441,34 @@
     // 2026-11-16 作者の指示：絵は「足音がいくつも重なる。」の後に出し、閉じてから「振り返ると、……五人が立っていた。」へ続ける
     { const id = { straight: 'roof_five', awk: 'roof_five_awk', split: 'roof_five_split' }[kind];
       if (ROOF_FIVE_READY[kind]) await cgShow(id, '夕焼けの屋上。少し離れた所で五人が立ち止まり、こちらを見つめている', ''); }
+    roofTalk = true;   // ここから、話している子の立ち絵を出す
     await say(['振り返ると、少し離れた所に五人が立っていた。', '息を切らして。名前も知らないはずの、こちらを見て。',
                '（……いなくなってからじゃないと、見つけてもらえないはずだったのに）',   // 2026-11-18 作者と決定：もう一人の自分の「いなくなってからじゃないと〜」が、ここで破られる
-               ['ケイ', '……やっぱり、あんただ'], ['ツムギ', '放課後、保健室に来てくれた人……だよね'],
+               ['ケイ', '……やっぱり、あんただ', 'normal'], ['ツムギ', '放課後、保健室に来てくれた人……だよね'],
                ...(kind === 'split' ? ['ミオとツムギは離れて立っていた。二人は一度も目を合わせなかった。'] : []),
                '誰もそれ以上は近づいてこなかった。']);
     if (await choose(['「……来ないで」', '（……何も、言えない）']) === 0)
       await say(['「……もう誰も近寄らないで」', '「あなた達には関係ない。……ほっといて」', '誰も帰らなかった。',
-                 ['ソウタ', '……知らねえよ、そんなの']]);
-    await say([['ソウタ', '放課後、ずっと隣にいたのはお前だろ'],
-               ['ヒナ', '私の絵、最後まで見ててくれたでしょ'], ['ミオ', '私のこと、責めずに最後まで聞いてくれた'], ['ツムギ', 'あの窓のこと、誰かに話したの初めてだったんだよ'],
-               ['ケイ', 'あんたがいたから、誰かに頼ってもいいんだって思えたんだ'],
+                 ['ソウタ', '……知らねえよ、そんなの', 'sad']]);
+    await say([['ソウタ', '放課後、ずっと隣にいたのはお前だろ', 'crysmile'],
+               ['ヒナ', '私の絵、最後まで見ててくれたでしょ'], ['ミオ', '私のこと、責めずに最後まで聞いてくれた', 'normal'], ['ツムギ', 'あの窓のこと、誰かに話したの初めてだったんだよ'],
+               ['ケイ', 'あんたがいたから、誰かに頼ってもいいんだって思えたんだ', 'crysmile'],
                '（……隣で見て、待っていただけだった）',
                '「……何もしてないよ」',
                // 2026-12-17 作者の指示：ツムギはミオの次へ（何かしてくれた側の言葉）。「何もしてない」のあとはケイ→ヒナ→五人の目→心の声
-               ['ケイ', '何もしなくていいよ。あんたがいてくれれば、それでいい'],
+               ['ケイ', '何もしなくていいよ。あんたがいてくれれば、それでいい', 'crysmile'],
                ['ヒナ', '私は、あんたに出会えてよかったって思ってる。あんたがどう思ってても、それは変わらない'],
                '五人とも同じ目をしていた。',
                '（……ずっと、誰かにとっての一番になりたかった）', '（一番じゃなくていい。誰かの中に、いさせてほしかった）',
                '（……いさせて、もらえてたんだ）',   // 2026-12-17 作者の指示：ヒナの言葉を受けて、誰かの中にいさせてもらえたと実感してから涙へ
                '涙が止まらなくなっていた。', '（泣きたくなんかないのに。勝手に出てくる）', '（あの子たちのほうが、ずっと苦しかったのに）',   // 2026-12-15 作者と決定：上から来る優しさを受け取れない（企画書02「鏡合わせ」）。直後のミオの返しが答えになる
                
-               '「……ごめん。泣くようなことじゃないのに」', ['ミオ', '……怖かったって言っちゃいけないって、私も思ってた'],   // 3章で自分の怖さをツムギと比べて打ち消していたミオが返す（苦しみを比べることを、説教ではなく打ち消す）
-               ['ミオ', '今は、泣いていいよ']]);
+               '「……ごめん。泣くようなことじゃないのに」', ['ミオ', '……怖かったって言っちゃいけないって、私も思ってた', 'down'],   // 3章で自分の怖さをツムギと比べて打ち消していたミオが返す（苦しみを比べることを、説教ではなく打ち消す）
+               ['ミオ', '今は、泣いていいよ', 'crysmile']]);
     roofTint('tint-warm');
-    await say(['ケイが一歩だけ前に出た。', '手を差し出して、それ以上は来なかった。', ['ケイ', '……一人で頑張らなくていいからな'], ['ケイ', '待ってるから'],
+    await say(['ケイが一歩だけ前に出た。', '手を差し出して、それ以上は来なかった。', ['ケイ', '……一人で頑張らなくていいからな', 'normal'], ['ケイ', '待ってるから', 'crysmile'],
                '（……待たれると、申し訳ない）', 'うつむいたまま小さく首を振った。',
-               ['ケイ', '言っとくけど。あんたのためじゃねえよ'], ['ケイ', '待つのは、俺が勝手にやってることだから。……俺が、そうしたいだけ'],
+               ['ケイ', '言っとくけど。あんたのためじゃねえよ', 'normal'], ['ケイ', '待つのは、俺が勝手にやってることだから。……俺が、そうしたいだけ', 'crysmile'],
                '（……勝手に、か）', '（望まれていたかなんて分からない。……それでも、今日の自分もそうしたかったんだ）',
                'ツムギが一歩、また一歩とこちらへ歩いてきた。', '誰も止めなかった。',
                'ツムギは隣まで来ると、手帳を握りしめたままのこちらの手をじっと見た。……手が震えていた。',
@@ -4400,6 +4504,7 @@
                '本当は、誰かに見つけてほしかった。……鍵をかけなかった手はそれを知っていた。']);   // 2026-11-18 作者と決定：本人も気づいていなかった望みの側に、ここで気づく
     bgm('unravelTrue', 2);
     // 2026-11-17 作者と決定（F）：母を悪者にせず、気づけなかった側の重さで、どこまで来ていたかを後から見せる
+    roofTalk = false; setTalk(false);
     await roofVoid(['ケイが呼んだ先生が来て、その後のことはあまり覚えていない。', '迎えに来た母は何も言わずに帰りの車の中でずっと手を握っていた。', '……母の手が震えていた。', '家に帰ったのはずいぶん遅くだった。']);
     $('#clock').textContent = '';   // 翌朝からは時刻を出さない
     await endScene('rooftop_dawn');
@@ -4523,11 +4628,11 @@
     const r = replayed(); if (r) return Promise.resolve(r.v);
     return new Promise(res0 => {
       const res = v => res0(rec(v));
-      openOverlay(`<p class="eyebrow">生徒手帳</p><h2>6行目に、自分の名前を書く</h2>
-        <p class="note">この子の名前を入れてください（8文字まで）。後から変えられません。空のまま進むと、名前は書かれますが、読めない字で描かれます。</p>
+      openOverlay(LB(`<p class="eyebrow">生徒手帳</p><h2>6行目に、自分の名前を書く</h2>
+        <p class="note">この子の名前を入れてください^w（8文字まで）。^st後から変えられません。^stp空のまま進むと、^w名前は書かれますが、^tw読めない字で描かれます。</p>
         <input id="myName" class="name-in" type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="この子の名前" aria-label="この子の名前">
         <p class="note" id="nmNg" hidden>その名前は使えません。他の名前にしてください。</p>
-        <div class="row"><button type="button" class="btn primary" id="nmOk">書く</button></div>`);
+        <div class="row"><button type="button" class="btn primary" id="nmOk">書く</button></div>`), 'expl');
       const inp = $('#myName'); inp.focus();
       const ok = () => {
         const v = inp.value.replace(/[\r\n\t]/g, '').trim().slice(0, 8);
@@ -4634,7 +4739,7 @@
   }
   // エンディングの場面に切り替える。人物や調べる場所を消し、背景をフェードアウト→フェードインで差し替える
   // 2026-11-19：結末・屋上の場面では、場面の名前（読み上げ）も絵の場所に合わせる（前は最後の章の「放課後の保健室」のままだった）
-  const SCENE_NAME = [[/^rooftop|^chime_sky/, '屋上'], [/^stairs/, '屋上へ続く階段'], [/^true_gate|_gate/, '正門'], [/^infirmary/, '保健室'], [/^hall_/, '廊下']];
+  const SCENE_NAME = [[/^rooftop|^chime_sky/, '屋上'], [/^twairs/, '屋上へ続く階段'], [/^true_gate|_gate/, '正門'], [/^infirmary/, '保健室'], [/^hall_/, '廊下']];
   async function endScene(img, recall = false) {   // recall：過去の回想の背景（彩度を落とし、色あせたベージュに寄せる。2026-11-21 作者の指示）
     { const m = SCENE_NAME.find(([re]) => re.test(img)); if (m) $('#scene').setAttribute('aria-label', m[1]); }
     closeOverlay(); hideCut(); setTalk(false); setCG(false); $('#scene').style.visibility = ''; clearMsg();
@@ -8858,14 +8963,16 @@
   // 選んだ後に確認を出す。「選び直す」なら、もう一度選ぶ画面へ
   async function chooseDiff() {
     for (;;) {
-      const v = await uiWait(`<p class="eyebrow">放課後を始める前に</p><h2>謎解きの難しさ</h2>
-        <p><b>易しい</b>　物語を読むことを大切にしたい人・さくさく進めたい人に。手順をこなすだけの謎解きは、自動で解きます。物語に必要な手がかりは、自分で調べます。</p>
-        <p><b>普通</b>　全ての謎を、自分で解きます。</p>
-        <p class="note">後から、タイトルの「設定」で変えられます。</p>`, '', ['易しい', '普通']);
+      const v = await uiWait(LB(`<p class="eyebrow">放課後を始める前に</p><h2>謎解きの難しさ</h2>
+        <ul class="howto">
+          <li><b>易しい</b><span>物語を読むことを^w大切にしたい人・^tpwさくさく進めたい人に。^stp手順をこなすだけの^w謎解きは、^t自動で解きます。^stp物語に必要な手がかりは、^tw自分で調べます。</span></li>
+          <li><b>普通</b><span>全ての謎を、自分で解きます。</span></li>
+        </ul>
+        <p class="note">後から、^wタイトルの「設定」で変えられます。</p>`), 'expl', ['易しい', '普通']);
       const name = v === 0 ? '易しい' : '普通';
-      const ok = await uiWait(`<p class="eyebrow">放課後を始める前に</p><h2>謎解きの難しさ</h2>
-        <p>「${name}」で始めます。よろしいですか？</p>
-        <p class="note">後から、タイトルの「設定」で変えられます。</p>`, '', ['はい', '選び直す']);
+      const ok = await uiWait(LB(`<p class="eyebrow">放課後を始める前に</p><h2>謎解きの難しさ</h2>
+        <p>「${name}」で始めます。^wよろしいですか？</p>
+        <p class="note">後から、^wタイトルの「設定」で変えられます。</p>`), 'expl', ['はい', '選び直す']);
       if (ok !== 0) continue;
       P.diff = v === 0 ? 'easy' : 'normal'; P.diffSet = true; saveP();
       return;
@@ -9010,9 +9117,9 @@
       ${pg === 0 ? `<img class="cg" src="img/${img}.webp" alt="">` : ''}
       <div class="another-text">${body}</div>
       <p class="note">${pg + 1} / ${pages.length}</p>
-      <div class="row">${pg > 0 ? '<button type="button" class="btn" id="aPrev">前へ</button>' : ''}
-        <button type="button" class="btn primary" id="aNext">${!last ? '次へ' : next ? `次の話へ（${next[1]}）` : '目次へ'}</button>
-        ${!(last && !next) ? '<button type="button" class="btn" id="aToc">目次</button>' : ''}</div>`, 'another-read');
+      <div class="row a-nav">${pg > 0 ? '<button type="button" class="btn" id="aPrev">前へ</button>' : '<span class="btn a-hole" aria-hidden="true">前へ</span>'}
+        <button type="button" class="btn primary" id="aNext">${!last ? '次へ' : next ? '次の話へ' : '目次へ'}</button>
+        ${!(last && !next) ? '<button type="button" class="btn" id="aToc">目次</button>' : '<span class="btn a-hole" aria-hidden="true">目次</span>'}</div>`, 'another-read');
     if ($('#aPrev')) $('#aPrev').onclick = () => readAnother(i, pg - 1);
     $('#aNext').onclick = () => !last ? readAnother(i, pg + 1) : next ? readAnother(i + 1, 0) : showAnother();
     if ($('#aToc')) $('#aToc').onclick = () => showAnother();
@@ -9105,10 +9212,10 @@
       return `<button type="button" class="recall-row" data-i="${i}"><span class="rc-ch">${ch.label}</span><span class="rc-res">${r ? RES_LABEL[r] || '' : (src.live ? '今の章' : '')}</span></button>`;
     });
     // 2026-11-17 作者の指示：屋上は思い返しではなく現実の時間なので、この一覧には入れない（タイトルの「屋上に戻る」から）
-    openOverlay(`<p class="eyebrow">タイトル</p><h2>放課後を思い返す</h2>
-      <p class="note">${src.live ? '今の放課後' : 'さっきの放課後'}の好きなところから思い返せます。この放課後で手に入れたわすれものは、戻っても、この放課後のうちは使えません。</p>
+    openOverlay(LB(`<p class="eyebrow">タイトル</p><h2>放課後を思い返す</h2>
+      <p class="note">${src.live ? '今の放課後' : 'さっきの放課後'}の好きなところから^w思い返せます。^stpこの放課後で手に入れた^wわすれものは、^tp戻っても、^wこの放課後のうちは使えません。</p>
       <div class="recall-list">${rows.join('')}</div>
-      <div class="row"><button type="button" class="btn" id="rcBack">戻る</button></div>`);
+      <div class="row"><button type="button" class="btn" id="rcBack">戻る</button></div>`), 'expl');
     card.querySelectorAll('.recall-row[data-i]').forEach(b => b.onclick = () => askRecall(src, +b.dataset.i, roofD));
     $('#rcBack').onclick = () => showTitle();
   }
@@ -9116,11 +9223,11 @@
     const roof = i >= ORDER.length, ch = roof ? null : CHAPTERS[ORDER[i]];
     const later = ORDER.slice(i).map(id => CHAPTERS[id]).filter(c => src.cur.results[c.key]).map(c => c.room);
     const heldNow = ORDER.map(id => CHAPTERS[id]).filter(c => P.shelf[c.key] && !P.saved[c.key] && (P.shelfRun[c.key] || 0) >= src.runNo).map(c => `${c.name}の「${c.lost}」`);
-    const v = await overlayWait(`<p class="eyebrow">放課後を思い返す</p><h2>${roof ? '屋上' : ch.label}から、思い返しますか？</h2>
-      ${later.length ? `<p>${later.join('・')}の結果は、なかったことになります。</p>` : ''}
+    const v = await overlayWait(LB(`<p class="eyebrow">放課後を思い返す</p><h2>${roof ? '屋上' : ch.label}から、思い返しますか？</h2>
+      ${later.length ? `<p>${later.join('・')}の結果は、^tpwなかったことになります。</p>` : ''}
       ${src.live && (loadRun() || loadRoof()) ? '<p>今の放課後の続きは消えます。</p>' : ''}
-      ${heldNow.length ? `<p>この放課後で手に入れたわすれもの（${heldNow.join('・')}）は、わすれもの棚に残りますが、戻っても、この放課後のうちは使えません。次の放課後から使えます。使うにはタイトルの「新しい放課後を始める」から始めてください。</p>` : '<p class="note">この放課後で手に入れたわすれものは、戻っても、この放課後のうちは使えません。</p>'}
-      <p class="note">調べたこと・話したことは、覚えています。</p>`, '', ['思い返す', 'やめる']);
+      ${heldNow.length ? `<p>この放課後で手に入れた^wわすれもの（${heldNow.join('・')}）は、^tpwわすれもの棚に残りますが、^tpw戻っても、^wこの放課後のうちは使えません。^stp次の放課後から使えます。^stp使うにはタイトルの^tpw「新しい放課後を始める」から^w始めてください。</p>` : '<p class="note">この放課後で手に入れた^wわすれものは、^tp戻っても、^wこの放課後のうちは使えません。</p>'}
+      <p class="note">調べたこと・話したことは、^w覚えています。</p>`), 'expl', ['思い返す', 'やめる']);
     if (v !== 0) return showRecall();
     const keys = ORDER.map(id => CHAPTERS[id].key), nm = { ...(src.cur.nm || {}), rewind: true };
     P.runNo = src.runNo;
@@ -9475,10 +9582,10 @@
         ${mode === 'save' ? `<button type="button" class="btn" data-save="${n}">セーブ</button>` : ''}
         <button type="button" class="btn" data-load="${n}"${d ? '' : ' disabled'}>ロード</button></div>`;
     }).join('');
-    openOverlay(`<p class="eyebrow">${mode === 'save' ? 'セーブ／ロード' : 'ロード'}</p><h2>${mode === 'save' ? 'どのファイルに記録しますか？' : 'どのファイルから始めますか？'}</h2>
+    openOverlay(LB(`<p class="eyebrow">${mode === 'save' ? 'セーブ／ロード' : 'ロード'}</p><h2>${mode === 'save' ? 'どのファイルに記録しますか？' : 'どのファイルから始めますか？'}</h2>
       <div class="save-slots">${rows}</div>
-      <p class="note">記録されるのは、今の放課後の途中経過と、わすれもの棚・開放した章・閉ざされた扉の状態です。朝を迎えた記録や見たエンディングは、ロードしても消えません。</p>
-      <div class="row"><button type="button" class="btn primary" id="slotBack">${mode === 'save' ? 'ゲームに戻る' : '戻る'}</button></div>`);
+      <p class="note">記録されるのは、^w今の放課後の途中経過と、^tpwわすれもの棚・開放した章・^w閉ざされた扉の状態です。^stp朝を迎えた記録や^w見たエンディングは、^tpwロードしても消えません。</p>
+      <div class="row"><button type="button" class="btn primary" id="slotBack">${mode === 'save' ? 'ゲームに戻る' : '戻る'}</button></div>`), 'expl');
     $('#slotBack').onclick = () => mode === 'save' ? closeOverlay() : showTitle();
     card.querySelectorAll('[data-save]').forEach(b => b.onclick = async () => {
       const n = +b.dataset.save;
@@ -9494,9 +9601,9 @@
     card.querySelectorAll('[data-load]').forEach(b => b.onclick = async () => {
       const n = +b.dataset.load, d = readSlot(n);
       if (!d) return;
-      const v = await uiWait(`<p class="eyebrow">ロード</p><h2>ファイル ${n} を読み込みますか？</h2>
+      const v = await uiWait(LB(`<p class="eyebrow">ロード</p><h2>ファイル ${n} を読み込みますか？</h2>
         <p>${slotLabel(d)}</p>
-        <p class="note">${mode === 'save' ? '今の放課後のセーブしていない進み具合は消えます。' : '途中の放課後（前回のつづき）はこのファイルの内容に置き換わります。'}</p>`, '', ['読み込む', 'やめる']);
+        <p class="note">${mode === 'save' ? '今の放課後の^wセーブしていない進み具合は消えます。' : '途中の放課後（前回のつづき）は^twこのファイルの内容に置き換わります。'}</p>`), 'expl', ['読み込む', 'やめる']);
       if (v !== 0) return showSlots(mode);
       loadSlot(d);
     });
@@ -9543,7 +9650,7 @@
   }
   /* ---------- 設定（タイトルから開く）：既読スキップ・文字の速さ・音量 ---------- */
   function showSettings() {
-    openOverlay(`<p class="eyebrow">タイトル</p><h2>設定</h2>
+    openOverlay(LB(`<p class="eyebrow">タイトル</p><h2>設定</h2>
       <div class="settings">
         <div class="set-row"><span class="set-label">既読スキップ</span><div class="seg" id="setSkip">
           <button type="button" data-skip="1" aria-pressed="${!!P.skip}">ON</button><button type="button" data-skip="0" aria-pressed="${!P.skip}">OFF</button></div></div>
@@ -9554,16 +9661,16 @@
           <button type="button" data-tel="1" aria-pressed="${P.telemetry === true}">送る</button><button type="button" data-tel="0" aria-pressed="${P.telemetry !== true}">送らない</button></div></div>` : ''}
         <div class="set-row"><span class="set-label">曲の読み込み</span><div class="seg" id="setLazy">
           <button type="button" data-lazy="0" aria-pressed="${!P.bgmLazy}">先にまとめて</button><button type="button" data-lazy="1" aria-pressed="${!!P.bgmLazy}">流れるときに</button></div></div>
-        <p class="note set-note">「流れるときに」は通信量を抑えます（Wi-Fiがないとき向け）。曲の始まりが少し遅れることがあります。</p>
+        <p class="note set-note">「流れるときに」は通信量を抑えます^w（<span style="white-space: nowrap">Wi-Fi</span>がないとき向け）。^stp曲の始まりが少し^w遅れることがあります。</p>
         ${TABLETISH ? '' : `<div class="set-row"><span class="set-label">イヤホン・ヘッドフォン</span><div class="seg" id="setEar">
           <button type="button" data-ear="1" aria-pressed="${!!P.earphone}">使う</button><button type="button" data-ear="0" aria-pressed="${!P.earphone}">使わない</button></div></div>
-        <p class="note set-note">イヤホン・ヘッドフォンで遊ぶときは「使う」にすると、一部の効果音が耳もとでうるさくならないよう小さめになります。</p>`}
+        <p class="note set-note">イヤホン・ヘッドフォンで遊ぶ^wときは「使う」にすると、^tpw一部の効果音が耳もとで^wうるさくならないよう^w小さめになります。</p>`}
         <div class="set-row"><span class="set-label">音量</span>
           <label class="vol">BGM<input id="sVolBgm" type="range" min="0" max="100" step="5" aria-label="BGMの音量"></label>
           <label class="vol">効果音<input id="sVolSe" type="range" min="0" max="100" step="5" aria-label="効果音の音量"></label></div>
       </div>
-      <p class="note">このゲームはオートセーブです。新しく調べたり話し終えたりするたびに、自動で記録されます。</p>
-      <div class="row"><button type="button" class="btn primary" id="setBack">戻る</button></div>`);
+      <p class="note">このゲームはオートセーブです。^stp新しく調べたり話し終えたり^wするたびに、自動で記録されます。</p>
+      <div class="row"><button type="button" class="btn primary" id="setBack">戻る</button></div>`), 'expl');
     card.querySelectorAll('#setSkip [data-skip]').forEach(b => b.onclick = () => {
       P.skip = b.dataset.skip === '1'; saveP(); if (R) render();
       card.querySelectorAll('#setSkip [data-skip]').forEach(x => x.setAttribute('aria-pressed', (x.dataset.skip === '1') === P.skip ? 'true' : 'false'));
@@ -9755,8 +9862,8 @@
   // タイトルへ戻る前に確認する（他の画面を開いているときは、そのまま戻る）
   $('#btnMenu').onclick = async () => {
     if (ov.hidden) {
-      const v = await uiWait(`<p class="eyebrow">メニュー</p><h2>タイトルに戻りますか？</h2>
-        <p class="note">ここまでの進み具合は、自動で記録されています。タイトルの「前回のつづきから」で再開できます。</p>`, '', ['タイトルに戻る', 'ゲームに戻る']);
+      const v = await uiWait(LB(`<p class="eyebrow">メニュー</p><h2>タイトルに戻りますか？</h2>
+        <p class="note">ここまでの進み具合は、^w自動で記録されています。^stpタイトルの^w「前回のつづきから」で再開できます。</p>`), 'expl', ['タイトルに戻る', 'ゲームに戻る']);
       closeOverlay();
       if (v !== 0) return;
     }
