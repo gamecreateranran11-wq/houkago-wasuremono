@@ -97,8 +97,8 @@
   .nbz-in.far { transform: none; transition: none; }
   .cutin .nbz-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .nbz-row { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .nbz-row::after { content: ""; position: absolute; left: 0; top: 18%; bottom: 14%; width: 0; border-radius: 999px; background: linear-gradient(90deg, rgba(255, 214, 140, 0), rgba(255, 214, 140, .42) 12%, rgba(255, 214, 140, .42) 88%, rgba(255, 214, 140, 0)); box-shadow: 0 0 14px 5px rgba(255, 176, 80, .75);   /* 2026-11-26 作者の指示：押した反応が分かるよう強めの光 */ transition: width .9s ease; }
-  .nbz-row.traced::after { width: 100%; }
+  .nbz-row::after { content: ""; position: absolute; left: 0; top: 18%; bottom: 14%; width: 0; border-radius: 999px; background: linear-gradient(90deg, rgba(255, 214, 140, 0), rgba(255, 214, 140, .42) 12%, rgba(255, 214, 140, .42) 88%, rgba(255, 214, 140, 0)); box-shadow: 0 0 14px 5px rgba(255, 176, 80, .75);   /* 2026-11-26 作者の指示：押した反応が分かるよう強めの光 */ opacity: 0; transition: width .9s ease, opacity .15s ease; }
+  .nbz-row.traced::after { width: 100%; opacity: 1; }   /* 2026-12-18：幅0のままでも box-shadow のぼかしが字の左にオレンジの染みとして出ていたので、なぞるまで光ごと隠す */
   /* なぞり終えた名前：光らせず、少しだけ暗く沈ませる（まだなぞれる名前の、明滅する光と見分けるため） */
   .nbz-row.done::before { content: ""; position: absolute; inset: 14% -2% 10%; border-radius: 999px; background: rgba(30, 14, 24, .3); mix-blend-mode: multiply; }
   .nbz-row:not(.traced):not(.done):not(.blank):not(:disabled)::before { content: ""; position: absolute; inset: 20% 0 16%; border-radius: 999px; background: rgba(255, 238, 200, .16); mix-blend-mode: screen; opacity: 0; animation: nbzHint 2.8s ease-in-out infinite; }
@@ -1063,7 +1063,7 @@
       <img id="portraitGlint" class="portrait glint" alt="" aria-hidden="true">
       <img id="portraitSpark" class="portrait spark" alt="" aria-hidden="true">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fRoomDark" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".64 0 0 0 0  0 .54 0 0 0  0 0 .56 0 0  0 0 0 1 0"/></filter><filter id="fRoomDarkP" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".8321 0 0 0 0  0 .8182 0 0 0  0 0 .9067 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_art" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.89 0 0 0 0  0 0.8 0 0 0  0 0 0.68 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_music" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.84 0 0 0 0  0 0.67 0 0 0  0 0 0.5 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_library" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.83 0 0 0 0  0 0.83 0 0 0  0 0 0.89 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_gym" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.64 0 0 0 0  0 0.62 0 0 0  0 0 0.92 0 0  0 0 0 1 0"/></filter></svg>
-      <img class="chime-cg" src="img/chime_sky.webp" alt="17:00の空。チャイムが響いている" aria-hidden="true">
+      <img class="chime-cg" src="img/chime_sky.webp" alt="" data-alt="17:00の空。チャイムが響いている" aria-hidden="true">
     </div>
   </div>
 
@@ -3696,7 +3696,7 @@
   }
   // 17:00のチャイム：鳴っている間は空の一枚絵に切り替え、明けたら部屋に戻す
   // 2026-11-18 テストプレイの指摘：見えていないチャイムの空の絵の説明文が、読み上げに出ていた。出ている間だけ読ませる
-  function setCG(on) { $('#scene').classList.toggle('cg', on); const g = $('.chime-cg'); if (g) g.setAttribute('aria-hidden', on ? 'false' : 'true'); }
+  function setCG(on) { $('#scene').classList.toggle('cg', on); const g = $('.chime-cg'); if (g) { g.setAttribute('aria-hidden', on ? 'false' : 'true'); g.alt = on ? (g.dataset.alt || '') : ''; } }   // 2026-12-18 作者の指摘：チャイムの空（屋上から見た空）の説明が、隠れているあいだも屋上の思い返しの場面で出ていた。出ているときだけ説明をつける
   async function chime() {
     // 3回目のチャイムの直前：心に触れていた子は、この先を示す言葉を残す
     if (R.loop + 1 >= 3 && R.st !== 'unraveled' && !R.doom && R.touched && C.lastWords) {
@@ -4269,7 +4269,7 @@
             ['去年の冬。朝、身体が重くて支度にいつもの倍かかった。学校までの道も足がなかなか前に出なかった。',
              '遅れて教室に入ると、「寝坊？」と笑われた。「うん、寝坊」と笑って返した。',
              '……どう言えばいいのか分からなかった。言っても分かってもらえる気がしなかった。']],
-      infirmary: ['ツムギの「優しい声だった」という一言が、なぜか耳に残った。',
+      infirmary: ['ツムギの「優しい声だった」という一言が、なぜか耳に残った。',   // 2026-12-18 先生の言葉を引く案にしたが、長いので作者の指示で戻した
                   ['今年の春。一度だけ思い切って先輩に話した。', '先輩は笑って、「そんなの大したことないって。気にすんなよ」と言った。', '……励ましてくれたんだと分かっていた。', '……それから話すのをやめた。']]
     };
     // 2026-10-31：なぞる名前は遊ぶ人が選ぶ（順番は自由）。6行目は、なぞる字がない
@@ -4287,8 +4287,8 @@
       const c = CHAPTERS[id], m = c && (c.touchMemory || (c.memory && c.memory[1])), sm = SMALL[id];
       await endScene(IMG[id], true);
       if (m) await say([m.replace('（もう一つ。', '（')]);
-      // 章の心の声をくり返すのは、最初になぞった1人だけ（2026-11-11 作者の指示：つながりはもう読めているので、答え合わせとして並べ直さない。4・5章の言いかけて途切れる余韻も残す）
-      if (done.length === 1) await say([sm[0]]);   // 2026-12-16 作者の指示：「……あの子の話を聞きながら、そう思って流した。」は削除。くり返すのは章の「今はこの子の話だ」の直前の文（ほどけたときの selfMemory は小さな場面と重なるので使わない）
+      // 章の心の声（「今はこの子の話だ」の直前の文）は、なぞった全員の分をくり返す（2026-12-18 作者の指示。前は 2026-11-11 の指示で最初になぞった1人だけ）
+      await say([sm[0]]);   // 2026-12-18 作者の指示：全員の分を出す（前は最初になぞった1人だけ）   // 2026-12-16 作者の指示：「……あの子の話を聞きながら、そう思って流した。」は削除。くり返すのは章の「今はこの子の話だ」の直前の文（ほどけたときの selfMemory は小さな場面と重なるので使わない）
       await say(sm[1]);
       if (done.length < 5) await endScene('rooftop');
     }
@@ -4739,9 +4739,12 @@
   }
   // エンディングの場面に切り替える。人物や調べる場所を消し、背景をフェードアウト→フェードインで差し替える
   // 2026-11-19：結末・屋上の場面では、場面の名前（読み上げ）も絵の場所に合わせる（前は最後の章の「放課後の保健室」のままだった）
-  const SCENE_NAME = [[/^rooftop|^chime_sky/, '屋上'], [/^twairs/, '屋上へ続く階段'], [/^true_gate|_gate/, '正門'], [/^infirmary/, '保健室'], [/^hall_/, '廊下']];
+  // 2026-12-18 作者の指摘：屋上で名前をなぞったときの思い返しの背景（library・gym）に合う名前がなく、前の「屋上」のままだった。廊下も、どの部屋の前かを足す
+  const SCENE_NAME = [[/^rooftop|^chime_sky/, '屋上'], [/^twairs/, '屋上へ続く階段'], [/^true_gate|_gate/, '正門'], [/^infirmary/, '保健室'],
+                      [/^hall_art/, '美術室の前の廊下'], [/^hall_music/, '音楽室の前の廊下'], [/^hall_library/, '図書室の前の廊下'], [/^hall_gym/, '体育館の入口の前'], [/^hall_infirmary/, '保健室の前の廊下'],
+                      [/^hall_/, '廊下'], [/^library/, '図書室'], [/^gym/, '体育館'], [/^artroom/, '美術室'], [/^m_room/, '音楽室']];
   async function endScene(img, recall = false) {   // recall：過去の回想の背景（彩度を落とし、色あせたベージュに寄せる。2026-11-21 作者の指示）
-    { const m = SCENE_NAME.find(([re]) => re.test(img)); if (m) $('#scene').setAttribute('aria-label', m[1]); }
+    { const m = SCENE_NAME.find(([re]) => re.test(img)); if (m) $('#scene').setAttribute('aria-label', m[1] + (recall ? '（思い返し）' : '')); }
     closeOverlay(); hideCut(); setTalk(false); setCG(false); $('#scene').style.visibility = ''; clearMsg();
     guest = null; guestRender();   // その場にいた子（ミオなど）の立ち絵も消す
     $('#sitFig').classList.add('gone'); $('#hsLayer').innerHTML = '';
@@ -8169,7 +8172,7 @@
     goNext(next);
   }
   const INFIRMARY = {
-    id: 'infirmary', key: 'tsumugi', memory: ['（……保健室を出る前、ツムギは来室カードを書いたペンのまま、丸い、柔らかな字で手帳に名前を書いてくれた）', '（帰り道、昇降口を出たとき、隣の保健室の窓にだけ明かりがついていた。ガラスに夕焼けが映って、中は見えなかった。……あの向こうで、誰かが誰かを見送っていたのかもしれない。そう思うと、少しうらやましかった）'], selfMemory: '（今年の春、一度だけ先輩に話したことがある。……それきりだった）', name: 'ツムギ', who: 'この子', startMin: 120, room: '保健室', hall: 'hall_infirmary', label: '第五章「保健室」',
+    id: 'infirmary', key: 'tsumugi', memory: ['（……保健室を出る前、ツムギは来室カードを書いたペンのまま、丸い、柔らかな字で手帳に名前を書いてくれた）', '（帰り道、昇降口を出たとき、保健室の窓ぎわに誰かが立っているのが見えた。ガラスに外の景色が映って、顔までは分からなかった。その影は、正門へ歩いていく誰かのほうを向いていた。……誰かを見送っていたのかもしれない。そう思うと、少しうらやましかった）'], selfMemory: '（今年の春、一度だけ先輩に話したことがある。……それきりだった）', name: 'ツムギ', who: 'この子', startMin: 120, room: '保健室', hall: 'hall_infirmary', label: '第五章「保健室」',
     bg: 'infirmary', bgClock: { cx: 830, cy: 202, rx: 40, ry: 40 },
     // 手前のベッド（1）の角に座る。明かりを消すと、部屋の暗さ・色味に合わせた絵（dark）に替える
     sit: { src: 'tsumugi_sit', dark: 'tsumugi_sit_dark', close: 'tsumugi_sit_close', closeDark: 'tsumugi_sit_close_dark', style: 'left:78.19%;top:34.57%;height:55.37%' },
@@ -8919,7 +8922,7 @@
     if (id === 'infirmary') fetchLateBgm();   // 第五章：このあとの屋上・エンディングの曲を取り寄せておく
     // チャイムの空：その章でチャイムが鳴る時刻（章の終わり）の空にする（16:30・17:00・17:30・18:00・18:30）
     { const end = chEnd(), file = { 30: 'chime_sky_1630', 60: 'chime_sky', 90: 'chime_sky_1730', 120: 'chime_sky_1800', 150: 'chime_sky_1830' }[end] || 'chime_sky';
-      const cg = $('.chime-cg'); if (cg) { cg.src = `img/${file}.webp`; cg.alt = `${hm(end)}の${end >= 120 ? '夕焼け空' : '空'}。チャイムが響いている`; } }
+      const cg = $('.chime-cg'); if (cg) { cg.src = `img/${file}.webp`; cg.dataset.alt = `${hm(end)}の${end >= 120 ? '夕焼け空' : '空'}。チャイムが響いている`; cg.alt = $('#scene').classList.contains('cg') ? cg.dataset.alt : ''; } }
     const scene = $('#scene');
     scene.setAttribute('aria-label', `放課後の${C.room}`);
     scene.style.visibility = 'hidden';
