@@ -95,6 +95,7 @@
   .cutin.fade-slow { transition: opacity .7s ease, transform .7s ease; }   /* 2026-11-17：手帳をなぞって部屋の思い返しへ移るときは、手帳も背景と同じ速さで消える */
   .nbz-in { position: absolute; inset: 0; transform-origin: 50.91% 56.64%; transform: translate(-0.91%, -6.64%) scale(1.9); transition: transform 1.4s cubic-bezier(.3, .6, .2, 1); }
   .nbz-in.far { transform: none; transition: none; }
+  .nbz-in.page { transform-origin: 60.22% 55.66%; transform: translate(-10.22%, -5.66%) scale(3); }   /* 2026-12-18 作者の指摘：なぞるときは右ページ（名前の5行と6行目）へ寄る。右ページは絵の x765〜1085・y420〜720、中心 925,570。拾ったときは今まで通り見開き全体（1.9倍） */
   .cutin .nbz-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .nbz-row { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .nbz-row::after { content: ""; position: absolute; left: 0; top: 18%; bottom: 14%; width: 0; border-radius: 999px; background: linear-gradient(90deg, rgba(255, 214, 140, 0), rgba(255, 214, 140, .42) 12%, rgba(255, 214, 140, .42) 88%, rgba(255, 214, 140, 0)); box-shadow: 0 0 14px 5px rgba(255, 176, 80, .75);   /* 2026-11-26 作者の指示：押した反応が分かるよう強めの光 */ opacity: 0; transition: width .9s ease, opacity .15s ease; }
@@ -1668,9 +1669,9 @@
       if (zin) {   // 手帳を拾ったときから出ている絵に、なぞるボタンだけを足す（絵は出し直さない）
         zin.querySelectorAll('.nbz-row').forEach(x => x.remove()); el.querySelectorAll('.nbz-cap').forEach(x => x.remove());
         zin.insertAdjacentHTML('beforeend', rowsHtml); el.insertAdjacentHTML('beforeend', '<p class="nbz-cap">名前に触れて、なぞる</p>');
-      } else el.innerHTML = `<div class="nbz-in${zoom ? ' far' : ''}"><img src="${imgSrc('protag_notebook_front')}" alt="夕焼けの屋上で、拾った生徒手帳を開いている。右ページに五人の名前が並び、人差し指がページに触れている">${rowsHtml}</div><p class="nbz-cap">名前に触れて、なぞる</p>`;
+      } else el.innerHTML = `<div class="nbz-in${zoom ? ' far' : ' page'}"><img src="${imgSrc('protag_notebook_front')}" alt="夕焼けの屋上で、拾った生徒手帳を開いている。右ページに五人の名前が並び、人差し指がページに触れている">${rowsHtml}</div><p class="nbz-cap">名前に触れて、なぞる</p>`;
       el.classList.add('show', 'nbz'); $('#scene').classList.add('cut');
-      if (zoom) requestAnimationFrame(() => requestAnimationFrame(() => { const z = el.querySelector('.nbz-in'); if (z) z.classList.remove('far'); }));
+      if (zin || zoom) requestAnimationFrame(() => requestAnimationFrame(() => { const z = el.querySelector('.nbz-in'); if (z) { z.classList.remove('far'); z.classList.add('page'); } }));   // 見開きから右ページへ寄る。2026-12-18 作者の指示：寄るのは1人目のときだけ。2人目からは、はじめから右ページに寄った絵で出す
       el.querySelectorAll('.nbz-row').forEach(b => b.onclick = ev => {
         ev.stopPropagation();
         const k = b.dataset.k;
