@@ -963,6 +963,11 @@
   /* タイトルを出している間は、裏のゲーム画面（上の欄など）を隠す。スマホで引っぱったときに裏が見えないように */
   html { overscroll-behavior: none; }
   body:has(.overlay.title-screen:not([hidden])) #app { visibility: hidden; }
+  /* 2026-12-19 作者の指摘：黒い画面の右端に白い線が出る。iPhoneでは全画面の層が端まで1px届かないことがあり、地の紙色が見えていた。暗い画面の間は地の色も暗くする（上の時計の帯も同じ色になる） */
+  body:has(.overlay.void:not([hidden])), body:has(.roof-fx.rain.sink) { background: #000; }
+  body:has(.roof-fx.rain:not(.sink)), body:has(.roof-fx.late) { background: #1c1a18; }
+  body:has(.roof-fx.dark.on) { background: #000; transition: background-color 1.6s ease; }
+  body:has(.endroll) { background: #0b0a10; transition: background-color 1.6s ease; }
   /* 屋上の演出の層は、紙目の層（z 50）より前に。慰め・正論の言葉の層は地を濃くして、紙の色と混ざらないように */
   .roof-fx { z-index: 60; }
   .roof-fx.late { background: rgba(0, 0, 0, .84); }
@@ -4546,7 +4551,7 @@
                     awk: ['ミオとツムギは半歩ずれて並んでいた。', ['ミオ', '……当番の日なら、いるから']],
                     split: ['ミオとツムギは何も言わずに別々の方向へ歩いていった。', '二人とも一度ずつ振り返った。……振り返るときは少しずれていた。'] }[kind])]);
     // 作者の言葉「待ってろ。お前は俺が助ける。必ず。」（追い詰められていた過去の自分を、後から見返したときに生まれた言葉）は、屋上ではなく、時間がたったここで、あのフェンスの前の自分へ言う（2026-11-01）
-    await roofVoid(['……それがいつだったのかは覚えていない。', (P.myName || P.myBlank) ? '気づいた頃には手帳の6つ目の丸い枠の、名前の隣に小さく顔が描き込まれていた。' : '気づいた頃には手帳の6つ目の丸い枠に顔が描き込まれていた。']);
+    await roofVoid(['……それがいつだったのかは覚えていない。', (P.myName || P.myBlank) ? '気づいた頃には、名前の上の丸い枠に、小さく顔が描き込まれていた。' : '気づいた頃には手帳の6つ目の丸い枠に顔が描き込まれていた。']);
     // 2026-12-17 作者の指示：手帳の顔で区切り、自分に向けて言う言葉をひとまとめに。作者の言葉「生きていてくれてありがとう」を足した
     await roofVoid(['（……あのフェンスの前の自分に、今なら言える）', '「生きていてくれてありがとう」', '「ここまで一人で待たせて、ごめん。あなたのことは自分が助ける。必ず」']);
     if (!P.saved) P.saved = {};
@@ -4636,7 +4641,7 @@
     return new Promise(res0 => {
       const res = v => res0(rec(v));
       openOverlay(LB(`<p class="eyebrow">生徒手帳</p><h2>6行目に、自分の名前を書く</h2>
-        <p class="note">この子の名前を入れてください^w（8文字まで）。^st後から変えられません。^stp空のまま進むと、^w名前は書かれますが、^tw読めない字で描かれます。</p>
+        <p class="note">この子の名前を入れてください^w（8文字まで）。^st後から変えられません。^stp空のままでも進めます^st（名前を書いたことだけが^w手帳に残ります）。</p>
         <input id="myName" class="name-in" type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="この子の名前" aria-label="この子の名前">
         <p class="note" id="nmNg" hidden>その名前は使えません。他の名前にしてください。</p>
         <div class="row"><button type="button" class="btn primary" id="nmOk">書く</button></div>`), 'expl');
