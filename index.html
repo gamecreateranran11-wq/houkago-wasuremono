@@ -919,6 +919,7 @@
   .roll-in .roll-care { margin: 90px auto 0; max-width: 34em; font-size: 12px; line-height: 2; letter-spacing: .06em; color: #a89f8f; }
   .roll-in .roll-care.last { margin-top: 26px; font-size: 13px; color: #c9bfae; }
   .roll-in .ph { display: inline-block; }
+  .roll-care-end .ph { display: inline-block; word-break: keep-all; overflow-wrap: anywhere; }   /* 2026-12-19 作者の指摘：一枚で出すように分けたとき、文節のまとまりが効かなくなって言葉の途中で折り返していた。読点で改行し、入りきらない幅のときだけ <wbr> で切る */
   /* 2026-11-20 相談の言葉は、ロールの後に一枚で出す（とばしても読まれるように） */
   .roll-wrap { transition: opacity 1.2s ease; }
   .roll-wrap.gone { opacity: 0; }
@@ -967,7 +968,12 @@
   body:has(.overlay.void:not([hidden])), body:has(.roof-fx.rain.sink) { background: #000; }
   body:has(.roof-fx.rain:not(.sink)), body:has(.roof-fx.late) { background: #1c1a18; }
   body:has(.roof-fx.dark.on) { background: #000; transition: background-color 1.6s ease; }
-  body:has(.endroll) { background: #0b0a10; transition: background-color 1.6s ease; }
+  body:has(.endroll:not(.out)) { background: #0b0a10; transition: background-color 1.6s ease; }
+  /* 2026-12-19 作者の指示：エンドロールに入るときに、時刻・メニュー・背景・文章の枠などを全部消し、終わって結末の名前に移るときも地のベージュだけにする。
+     stage-dark：TRUEは朝の正門から黒い画面へ移るときに消すので、エンドロールまでの間は地も黒いままにする */
+  body.stage-gone #app { opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s linear .8s; }
+  body.stage-dark #app { transition: none; }
+  body.stage-dark:not(:has(.endroll)) { background: #000; }
   /* 屋上の演出の層は、紙目の層（z 50）より前に。慰め・正論の言葉の層は地を濃くして、紙の色と混ざらないように */
   .roof-fx { z-index: 60; }
   .roof-fx.late { background: rgba(0, 0, 0, .84); }
@@ -1832,7 +1838,7 @@
   let veilTimer = 0, veilResume = false, veilFailed = false, toastTimer = 0;
   function veilOn(resume = false) {
     if (veilFailed) return;
-    veilResume = resume; veil.hidden = false;
+    veilResume = resume; veil.hidden = false; stageGone(false);
     clearTimeout(veilTimer); veilTimer = setTimeout(netFail, 90000);   // 読みこみが終わらないときは、前の画面を見せず通信エラーを出す
   }
   function veilOff() {
@@ -4245,12 +4251,16 @@
     await say([() => windSE(true), '……風が強い。', '気がつくと、フェンスの前に立っていた。', '夕日が山の稜線にかかっている。', '（……ここは）',
                '足もとで紙が風にあおられていた。', '風にページがめくれていく。', () => showCut('protag_notebook_dusk'), '生徒手帳だった。開いたまま落ちている。']);
     // 2026-11-10 案B（作者の指示）：屋上の途中の選択では結末を決めない。見えない「沈み」をためて、最後の「書く／閉じる」の一回だけで分ける
-    let sink = 0, sinkFrom = '', lookAway = false;
+    let sink = 0, sinkFrom = '';
     const pick = await choose(['（……拾わなきゃ）', '（……見たくない）']);
     if (pick === 1) {
-      sink++; lookAway = true;
-      await say(['手帳から目をそらした。', 'フェンスの向こうの夕日だけを見ていた。', '（……見なければ、思い出さなくていい）',
-                 '……風が手帳をつま先まで押し戻してきた。']);
+      sink++;
+      await say([() => hideCut(), '手帳から目をそらした。', 'フェンスの向こうの夕日だけを見ていた。', '（……見なければ、思い出さなくていい）',
+                 () => showCut('protag_notebook_dusk'), '……風が手帳をつま先まで押し戻してきた。']);
+      // 2026-12-19 作者の指示：END 12 は、もう一人の自分や五人と向き合ったあとの「閉じる」ではなく、ここで目をそらし続けたときの結末にする（向き合う前に分ける）。
+      // 一度そらしただけでは終わらない。押し戻されてきた手帳から、もう一度そらしたときだけ
+      const oldSave = replay && typeof replay.inputs[0] === 'string';   // この選択肢がなかったころの屋上のセーブ（次の記録が、なぞった名前）は、拾ったものとして進める
+      if (!oldSave && await choose(['（……拾わなきゃ）', '（……見なかったことにしよう）']) === 1) return roofBad7End();
     }
     hideCut();
     await say([() => showNotebookView(), '手帳を拾った。', '開いていたのは名前のページだった。', '春日ヒナ。井上ソウタ。水野ミオ。三浦ケイ。白石ツムギ。', '一行ずつ違う字だった。',
@@ -4395,12 +4405,12 @@
     let t = await choose(['（……今まで、気づいてあげられなかったね）', '（……普通の人にならなきゃ）', '（……大丈夫。まだ、これからだし）', '（……分からない。でも、聞いてる）', '（……生きてる価値なんて、ないよね）']);
     // 2026-11-10：BADは一回の選択で決めない。もう一人の自分に問い返され、同じ向きを重ねたときだけ（作者の指示）
     const selfPicked = t === 4;
-    if (t === 4) { sink++; sinkFrom = 'self'; }
+    if (t === 4) { sink++; sinkFrom = 'self'; close = true; }   // 2026-12-19 作者と決定：声の言うことを認めたので、後で「つらかったんだね」ではなく「ごめんなさい」のほうへ
     if (t === 3) close = false;
     await say([[[O, '……今さら？'], [O, '気づいてたくせに'], [O, '……気づいてて、ずっと放っておいただけでしょ']],
                [[O, '……それ、言われてきた言葉だよね'], [O, '普通になれないから、ここにいるんじゃないの']],
                [[O, '……これから？'], [O, '今までずっと地獄だったのに、それをまだ何十年も続けろっていうの'], [O, 'それ、誰かに言われた言葉でしょ。……綺麗事だよ']],
-               [[O, '……分からないなら、放っておけばいいのに'], [O, 'みんなそうしてきた'], [O, '……なのに、聞くの？']],
+               [[O, '……分からないなら、放っておけばいいのに'], [O, '今まで周りにいた人は、みんなそうしてきた'], [O, '……なのに、聞くの？']],
                [[O, '……やっと、言えたね'], [O, 'ずっとそう思ってたんだから'], '手帳の白い6行目が、ひどく遠く見えた。']][t]);
     // 助けることへの揺らぎ（2026-10-30）：頼まれずに手を出したのはエゴだったかもしれない／中途半端な言葉はかえって追い詰める／助ける側にも相応の責任と覚悟が問われることがある（「最後まで」とは言い切らない）。
     // 自分で選ばず、周りの決めたとおりに生きてきた主人公が、今度は頼まれずに五人の心に手を入れたかもしれない、という裏返し。是非は作中で断定しない。五人が自分から来たことと、ケイの「俺が、そうしたいだけ」の後、主人公が自分の動機を認めるところまで（五人の感謝は書かない。感謝はほどけた周回の結果論で、他の分岐で五人がどう思っていたかは分からない）
@@ -4490,7 +4500,7 @@
     const heavy = sink >= 2;
     if (heavy) await say(['（……閉じれば、もう何も感じなくて済む）']);
     const fin = heavy ? await choose(['（……もう、閉じよう）', '（……書いて、いいのかな）']) : await choose(['（……書きたい。自分の名前を）', '（……もう、閉じよう）']);
-    if (fin === (heavy ? 0 : 1)) return sinkFrom === 'self' || selfPicked ? roofBad8('self') : lookAway ? roofBad7End() : roofBad8(sinkFrom || 'close');   // 「生きてる価値」を選んでいればBAD8、目をそらしていればBAD7（作者の指示）   // 目をそらしたことがあれば、目をそらすED（BAD7）を残す（作者の指示）
+    if (fin === (heavy ? 0 : 1)) return roofBad8(selfPicked ? 'self' : sinkFrom || 'close');   // ここで閉じたら END 13。END 12 は、手帳を拾う前に分ける（2026-12-19 作者の指示）
     // TRUE
     // 2026-12-19 作者の指示：「（……書いて、いいのかな）」から「出ていくんだ」への変化が急なので、間に一段。許しを待つ→待っている五人を見る→決めるのは自分だと気づく（「（……書きたい。〜）」を選んだときは、もう決めているので出さない）
     if (heavy) await say(['五人は何も言わずに待っていた。', '（……決めるのは、自分だ）',
@@ -4550,6 +4560,7 @@
                ...({ straight: ['ミオとツムギは並んで歩いていった。'],
                     awk: ['ミオとツムギは半歩ずれて並んでいた。', ['ミオ', '……当番の日なら、いるから']],
                     split: ['ミオとツムギは何も言わずに別々の方向へ歩いていった。', '二人とも一度ずつ振り返った。……振り返るときは少しずれていた。'] }[kind])]);
+    stageGone(true, true);   // 朝の正門から黒い画面へ移るときに、画面の部品を全部消す（エンドロールを経て、結末の名前まで戻さない）
     // 作者の言葉「待ってろ。お前は俺が助ける。必ず。」（追い詰められていた過去の自分を、後から見返したときに生まれた言葉）は、屋上ではなく、時間がたったここで、あのフェンスの前の自分へ言う（2026-11-01）
     await roofVoid(['……それがいつだったのかは覚えていない。', (P.myName || P.myBlank) ? '気づいた頃には、名前の上の丸い枠に、小さく顔が描き込まれていた。' : '気づいた頃には手帳の6つ目の丸い枠に顔が描き込まれていた。']);
     // 2026-12-17 作者の指示：手帳の顔で区切り、自分に向けて言う言葉をひとまとめに。作者の言葉「生きていてくれてありがとう」を足した
@@ -4561,8 +4572,8 @@
   async function roofBad7End() {
     clearRoof(); scr = null; syncSave();
     $('#scene').classList.remove('roof-wind'); roofTint(null); bgm('endless');
-    await say([() => rainSE(false, 7), '手帳を閉じた。', '五人のほうも、もう見なかった。', 'フェンスの向こうの夕日だけを見ていた。', '（……見なければ、思い出さなくていい）',
-               '後ろで誰かが何か言っていた。……聞こえないふりをした。',
+    await say([() => hideCut(), 'もう一度、手帳から目をそらした。', '足もとでページのめくれる音がしていた。……聞こえないふりをした。', 'フェンスの向こうの夕日だけを見ていた。',
+               '後ろで誰かの声がした気がした。……振り返らなかった。',
                '夕日が山の向こうへ沈んでいく。', '最後の光が消えるまで、目をそらさなかった。……夕日からだけは。']);
     // 2026-11-11 作者の指示：日が沈まない・時が止まる書き方は超常現象に見えるので、ふつうに沈ませる。目をそらし続けることは、夕日だけを見続けたことで表す
     await endScene('rooftop_dusk');   // 日が沈んだ後の屋上（7/15 19:15ごろ。2026-11-11）
@@ -4682,15 +4693,18 @@
       ${sec('登場人物', chars)}
       ${sec('フォント', ['Shippori Mincho B1', 'Klee One', 'Zen Kurenaido', 'Yomogi', 'Zen Kaku Gothic New'])}
       <section><p class="sub">いずれも SIL Open Font License のもとで使用しています。</p></section>
-      <p class="roll-thanks">${ph('最後まで、|見届けてくれて、|ありがとう。')}</p>
+      <p class="roll-thanks">${ph('最後まで|見届けてくれて|ありがとう。')}</p>
       <p class="roll-title end">放課後のわすれもの</p>
 </div>`;
   }
   // 2026-11-20 作者の指摘：相談の一言がロールの最後にあって、とばすと読まれない（Museは一度も見ていない）。
   // ロールを流し終えても、とばしても、最後にこの言葉だけを一枚で出し、押すまで残す
-  const rollCareHTML = () => `<p class="roll-care">${ph('話したくないことは、|話さなくても|かまいません。')}<br>${ph('話す力が|残っていないときは、|ただ休むだけでもいい。')}<br>${ph('それでも、|もし誰かに|聞いてほしくなったときは、')}<br>${ph('身近な人や、|相談できる場所があります。')}<br>${ph('声に出さなくても、|文字で相談できるところも|あります。')}</p>
-      <p class="roll-care last">${ph('あなたは、|一人じゃない。')}<br>${ph('分かってもらえない日が|あっても、|どうか、|自分を|あきらめないで。')}<br>${ph('あなたの一歩が、|寄り添ってくれる人に|届きますように。')}</p>`;
+  const rollCareHTML = () => `<p class="roll-care">${ph('話したくないことは、|話さなくても<wbr>かまいません。')}<br>${ph('話す力が<wbr>残っていないときは、|ただ休むだけでもいい。')}<br>${ph('それでも、|もし誰かに<wbr>聞いてほしくなったときは、')}<br>${ph('身近な人や、|相談できる場所があります。')}<br>${ph('声に出さなくても、|文字で相談できるところも<wbr>あります。')}</p>
+      <p class="roll-care last">${ph('あなたは、|一人じゃない。')}<br>${ph('分かってもらえない日が<wbr>あっても、|どうか、<wbr>自分を<wbr>あきらめないで。')}<br>${ph('あなたの一歩が、|寄り添ってくれる人に<wbr>届きますように。')}</p>`;
+  // 画面の部品（時刻・メニュー・背景・文章の枠）を全部消す／戻す。戻すのは、次の放課後の読みこみの幕を下ろしたときか、タイトルを出したとき
+  const stageGone = (on, dark = false) => { document.body.classList.toggle('stage-gone', on); document.body.classList.toggle('stage-dark', on && dark); };
   function endRoll(tag) {
+    if (!document.body.classList.contains('stage-gone')) stageGone(true);
     return new Promise(res => {
       const imgs = endRollImages(tag);
       const el = document.createElement('div'); el.className = 'endroll';
@@ -4705,7 +4719,7 @@
       };
       const inner = el.querySelector('.roll-in');
       const finish = () => {
-        if (ended) return; ended = true; clearInterval(tm); clearTimeout(st); el.classList.add('out');
+        if (ended) return; ended = true; clearInterval(tm); clearTimeout(st); el.classList.add('out'); document.body.classList.remove('stage-dark');
         setTimeout(() => { el.remove(); res(); }, reduce ? 0 : 1400);
       };
       let careOn = false;
@@ -9023,7 +9037,7 @@
     $('#scene').style.visibility = 'hidden';
     $('#msg').style.visibility = ''; $('.clock').style.visibility = '';   // BAD10 で隠した分を戻す（屋上などへ、章を通らずに入るとき）
     clearStage();
-    $('#loading').hidden = true;
+    $('#loading').hidden = true; stageGone(false);
     const roof = loadRoof(), save = roof ? null : loadRun();
     openOverlay(`<h1 class="vtitle">放課後の<span>わすれもの</span></h1>
       <p class="tap-hint" id="tapHint"${splash ? '' : ' hidden'}>画面をタップしてください</p>
