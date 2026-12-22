@@ -142,6 +142,11 @@
   .leftover { position: absolute; background: #efe8da; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
   .portrait { right: 1%; bottom: 0; height: 97%; width: auto; opacity: 0; transform: translateX(12px); transition: opacity .4s ease, transform .4s ease; pointer-events: none; }
   .portrait.show { opacity: 1; transform: none; }
+  /* 2026-12-22 作者の指示：屋上で五人が話すときの立ち絵は左右に1人ずつ、最大2人（#roofR・#roofL）。話していないほうはごくわずかに暗く（暗くしすぎるとシャツの色が違って見える） */
+  .portrait.roof-fig { transition: opacity .4s ease, transform .4s ease, filter .4s ease; }
+  .portrait.roof-fig.left { right: auto; left: 1%; }
+  .portrait.roof-fig.left:not(.show) { transform: translateX(-12px); }
+  .portrait.roof-fig.dim { filter: brightness(.88); }
   /* 涙のきらめき（2026-11-13 作者の指示：スマホでは涙が見えづらいので、ときどき光らせる。2026-11-17 PC版にも入れる）。涙のある表情の絵だけ、涙の形の白い光（img/<絵>_glint.webp）を重ねる */
   .glint { display: block; opacity: 0; transition: none; }
   /* 2026-11-14 作者の指示：全体の点滅ではなく、光が涙の筋にそって上から下へ少しずつ流れる。
@@ -1073,6 +1078,8 @@
       <img id="guestFig" class="guest" alt="">
       <img id="guestGlint" class="guest glint" alt="" aria-hidden="true">
       <img id="portrait" class="portrait" alt="">
+      <img id="roofR" class="portrait roof-fig" alt="" aria-hidden="true">
+      <img id="roofL" class="portrait roof-fig left" alt="" aria-hidden="true">
       <img id="portraitGlint" class="portrait glint" alt="" aria-hidden="true">
       <img id="portraitSpark" class="portrait spark" alt="" aria-hidden="true">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fRoomDark" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".64 0 0 0 0  0 .54 0 0 0  0 0 .56 0 0  0 0 0 1 0"/></filter><filter id="fRoomDarkP" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".8321 0 0 0 0  0 .8182 0 0 0  0 0 .9067 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_art" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.89 0 0 0 0  0 0.8 0 0 0  0 0 0.68 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_music" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.84 0 0 0 0  0 0.67 0 0 0  0 0 0.5 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_library" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.83 0 0 0 0  0 0.83 0 0 0  0 0 0.89 0 0  0 0 0 1 0"/></filter><filter id="fUnlit_gym" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.64 0 0 0 0  0 0.62 0 0 0  0 0 0.92 0 0  0 0 0 1 0"/></filter></svg>
@@ -1488,17 +1495,38 @@
     $('#scene').classList.toggle('talk', on);
   }
   // 2026-12-17 作者の指示：屋上で五人が来てから、話している子の立ち絵を1人ずつ出す（地の文・心の声・もう一人の自分の言葉では外す。翌日の終業式では出さない）
-  // 絵は屋上の一枚絵の肌の色に合わせた掛け算（制作フォルダ_houkago/raw/roof_1217/build.py）。ケイは制服（後日談の試遊版の絵）
-  // ヒナ・ツムギは一枚絵と持ち物・ポーズが合わないので、描き直しができるまで出さない（チャッピー依頼リスト：保留）
+  // 大きさは五人の身長どおり（同じ距離に立っている縮尺。2026-12-22 作者の指示。制作フォルダ_houkago/raw/roof_height_1222/build.py で全員を書き出す）
+  // 光は屋上の一枚絵 roof_five と同じ1つの掛け算を全員に（シャツ・肌の色がそろう。同じ build.py）。ケイは制服（後日談の試遊版の絵）
+  // ヒナは新聞紙の包みを抱えた絵（2026-12-21 描き直し。制作フォルダ_houkago/raw/roof_1220/build.py）。ソウタは正面向きの絵（2026-12-21 描き直し。raw/roof_sota_1221/build.py）。ツムギは正面向きで『ひとりぶんの椅子』を抱えた絵（2026-12-21 描き直し。raw/roof_tsumugi_1221/build.py。顔は心配そうな顔ひとつ。目は元の立ち絵と同じ光の点つき）
   let roofTalk = false;
   const ROOF_WHO = { ケイ: 'kei', ソウタ: 'sota', ミオ: 'mio', ヒナ: 'hina', ツムギ: 'tsumugi' };
-  const ROOF_FACES = { kei: 'normal angry surprise', sota: 'normal sad angry', mio: 'normal down crysmile plead apology' };   // 2026-12-19 作者の指示：屋上では全員、真剣な顔か必死さが伝わる顔（笑顔・泣き笑い・伏せ目は使わない。例外：ミオの「今は、泣いていいよ」だけ泣き笑い）。ケイ＝normal、ソウタ＝angry（眉を寄せた顔）、ミオ＝plead・apology
+  const ROOF_FACES = { hina: 'normal plead', kei: 'normal angry surprise', sota: 'normal sad angry stern', tsumugi: 'normal', mio: 'normal down crysmile plead apology' };   // 2026-12-19 作者の指示：屋上では全員、真剣な顔か必死さが伝わる顔（笑顔・泣き笑い・伏せ目は使わない。例外：ミオの「今は、泣いていいよ」だけ泣き笑い）。ケイ＝normal、ソウタ＝angry（眉を寄せた顔）、ミオ＝plead・apology
   function roofFile(who, f) {
     if (!roofTalk || !C || C.id !== 'roof') return null;
     const k = ROOF_WHO[who]; if (!k || !ROOF_FACES[k]) return null;
     return `roof_${k}_${ROOF_FACES[k].split(' ').includes(f) ? f : 'normal'}`;
   }
-  const talkFor = (who, face, plain) => { const rf = roofFile(who, face); if (rf) setTalk(true, null, rf); else setTalk(C && C.id === 'roof' && roofTalk ? false : plain, face); };
+  // 2026-12-22 作者の指示：五人のセリフが続く場面では、話す子が替わるたびに右→左→右と交互に出す。前に話した子は反対側に少し暗く残し、画面には最大2人。
+  // 同じ子が続けて話すときは同じ側のまま。地の文・心の声・主人公の言葉をはさんだら二人とも消えて、また右から
+  let roofLast = null, roofLeft = false;
+  function roofShow(who, file) {
+    roofLeft = roofLast === null ? false : roofLast === who ? roofLeft : !roofLeft; roofLast = who;
+    const on = $(roofLeft ? '#roofL' : '#roofR'), off = $(roofLeft ? '#roofR' : '#roofL'), url = `img/${file}.webp`;
+    off.classList.add('dim'); on.dataset.want = url;
+    const go = () => {   // 絵を読み終えてから出す。その間に次の文へ進んでいたら何もしない
+      if (on.dataset.want !== url) return;
+      if (!on.classList.contains('show')) on.src = url;
+      else if (on.getAttribute('src') !== url) crossSrc(on, url);
+      on.classList.remove('dim'); on.classList.add('show');
+    };
+    const im = FACE_CACHE[url] || new Image(); if (!im.src) im.src = url;
+    if (im.complete && im.naturalWidth) go(); else (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(go);
+    $('#portrait').classList.remove('show'); $('#scene').classList.add('talk');
+  }
+  function roofHide() { roofLast = null; for (const q of ['#roofR', '#roofL']) { $(q).dataset.want = ''; $(q).classList.remove('show'); } }
+  // 左右に替わる瞬間に待たせないよう、五人が来る前に読んでおく
+  const roofPreload = () => { for (const [k, fs] of Object.entries(ROOF_FACES)) for (const f of fs.split(' ')) { const u = `img/roof_${k}_${f}.webp`; if (!FACE_CACHE[u]) { const i = new Image(); i.src = u; if (i.decode) i.decode().catch(() => {}); FACE_CACHE[u] = i; } } };
+  const talkFor = (who, face, plain) => { const rf = roofFile(who, face); if (rf) roofShow(who, rf); else { roofHide(); setTalk(C && C.id === 'roof' && roofTalk ? false : plain, face); } };
   // その場にいる子（ゲスト）の立ち絵：guestShow('mioDown') で出し、その子が話すと表情が変わる。guestHide() で消す
   let guest = null;
   function guestRender() {
@@ -4454,22 +4482,25 @@
     // 叫びの後の短い沈黙。もう一人の自分との場面から、五人が来る場面への区切り
     if (!replay) await sleep(1500);
     // 屋上の扉は東の端で、主人公（北西）から遠い。五人は遠くの扉から駆け寄り、主人公の少し後ろで止まる（2026-12-09 作者と決定）
+    roofPreload();
     await say(['遠くで扉の開く音がした。', '「……いた！」', '背後から駆け寄ってくる足音がいくつも重なる。']);
     // 2026-11-10 作者の決定：屋上の一枚絵（A）。5章の結末（まっすぐ／ぎこちない／決別）で、ミオとツムギの立ち位置がちがう絵を出す（差分ができるまでは、まっすぐの周回だけ）
     // 2026-11-16 作者の指示：絵は「足音がいくつも重なる。」の後に出し、閉じてから「振り返ると、……五人が立っていた。」へ続ける
     { const id = { straight: 'roof_five', awk: 'roof_five_awk', split: 'roof_five_split' }[kind];
       if (ROOF_FIVE_READY[kind]) await cgShow(id, '夕焼けの屋上。少し離れた所で五人が立ち止まり、こちらを見つめている', ''); }
     roofTalk = true;   // ここから、話している子の立ち絵を出す
-    await say(['振り返ると、少し離れた所に五人が立っていた。', '息を切らして。名前も知らないはずの、こちらを見て。',
+    await say([() => fadeBg('rooftop_east'), '振り返ると、少し離れた所に五人が立っていた。', '息を切らして。名前も知らないはずの、こちらを見て。',
                '（……いなくなってからじゃないと、見つけてもらえないはずだったのに）',   // 2026-11-18 作者と決定：もう一人の自分の「いなくなってからじゃないと〜」が、ここで破られる
                ['ケイ', '……やっぱり、あんただ', 'normal'], ['ツムギ', '放課後、保健室に来てくれた人……だよね'],
                ...(kind === 'split' ? ['ミオとツムギは離れて立っていた。二人は一度も目を合わせなかった。'] : []),
                '誰もそれ以上は近づいてこなかった。']);
-    if (await choose(['「……来ないで」', '（……何も、言えない）']) === 0)
+    const keepAway = await choose(['「……来ないで」', '（……何も、言えない）']) === 0;
+    if (keepAway)
       await say(['「……もう誰も近寄らないで」', '「あなた達には関係ない。……ほっといて」', '誰も帰らなかった。',
                  ['ソウタ', '……知らねえよ、そんなの', 'angry']]);
-    await say([['ソウタ', '放課後、ずっと隣にいたのはお前だろ', 'angry'],
-               ['ヒナ', '私の絵、最後まで見ててくれたでしょ'], ['ミオ', '私のこと、責めずに最後まで聞いてくれた', 'plead'], ['ツムギ', 'あの窓のこと、誰かに話したの初めてだったんだよ'],
+    // 2026-12-21 作者の指示：「……来ないで」なら怒りの顔。「何も、言えない」なら真剣と怒りの中間（眉だけ少し怒りに寄せた顔 stern）
+    await say([['ソウタ', '放課後、ずっと隣にいたのはお前だろ', keepAway ? 'angry' : 'stern'],
+               ['ヒナ', '私の絵、最後まで見ててくれたでしょ', 'plead'], ['ミオ', '私のこと、責めずに最後まで聞いてくれた', 'plead'], ['ツムギ', 'あの窓のこと、誰かに話したの初めてだったんだよ'],
                ['ケイ', 'あんたがいたから、誰かに頼ってもいいんだって思えたんだ', 'normal'],
                '（……隣で見て、待っていただけだった）',
                '「……何もしてないよ」',
@@ -4509,11 +4540,11 @@
                           'それでも、6行目から目をそらさなかった。', '（……もう白いままにはしておきたくない）']);
     await say(['（知ってる場所から、出ていくんだ）',   // 2026-12-15：「（……生かされるんじゃない）」を外した。もう一人の自分の「こうでいるほうが知ってる場所だよ」に直接答える
                
-               () => bgm(null), 'うつむいているもう一人の自分に向き直った。', () => bgm('musicbox', 2), '「……一緒に、行こう」']);   // 2026-12-17 作者の指示：「……待たせて、ごめん」は外し（謝るのは最後の黒い画面の一度だけ）、もう一人の自分を置いていかない一言に
+               () => bgm(null), () => fadeBg('rooftop'), 'うつむいているもう一人の自分に向き直った。', () => bgm('musicbox', 2), '「……一緒に、行こう」']);   // 2026-12-17 作者の指示：「……待たせて、ごめん」は外し（謝るのは最後の黒い画面の一度だけ）、もう一人の自分を置いていかない一言に
     roofTint(null);
     // フェンスの前の「（書いていい名前だと思えないだけだ）」に答える：思えるようになったから書くのではなく、思えないまま書く
     // 2026-12-09 作者の指示：主人公はペンを持っていない。書く意思を五人に見せてから、いちばん先にペンを出したヒナが歩いてきて手渡す
-    await say(['開いた手帳を持って、五人のほうへ向き直った。', '「……誰か、ペン持ってないかな」', '何人かが一度に鞄やポケットを探った。',
+    await say([() => fadeBg('rooftop_east'), '開いた手帳を持って、五人のほうへ向き直った。', '「……誰か、ペン持ってないかな」', '何人かが一度に鞄やポケットを探った。',
                'いちばん先にペンを出したのはヒナだった。', 'ヒナは隣まで歩いてきて、ペンをそっと手に渡してくれた。']);
     await say(['ペンを持つ手が少し震えた。', '（……まだ書いていい名前だとは思えない）', '（それでも、書く）',
                '一画目が重かった。']);
@@ -4522,12 +4553,12 @@
     await say(['6行目に名前を書いた。',
                ['（……やっと、気づけた）', '（……普通じゃなくても、自分の名前だ）', '（……大丈夫じゃなかった。それをやっと言える）', '（……まだ分からない。でも、聞いていく）', '（……価値があるかなんてまだ分からない）'][t],   // 2026-11-10 フェンスの前で自分に向けて選んだ言葉に、書いた後で答える（作者の指示）
                '（……待っていたんだ。ずっと明日が来るのを）', '（待っているだけで、自分から歩き出したことはなかった）',
-               '顔を上げると、フェンスの向こうにはもう誰もいなかった。', 'ペンをヒナに返した。手はもう震えていなかった。']);   // 2026-12-09 作者の指示：「代わりに手のひらが温かい気がした」を差し替え
-    await say(['扉のほうを見た。', '遠くで、扉は開いたままだった。',
+               () => fadeBg('rooftop'), '顔を上げると、フェンスの向こうにはもう誰もいなかった。', 'ペンをヒナに返した。手はもう震えていなかった。']);   // 2026-12-09 作者の指示：「代わりに手のひらが温かい気がした」を差し替え
+    await say([() => fadeBg('rooftop_east'), '扉のほうを見た。', '遠くで、扉は開いたままだった。',
                '本当は、誰かに見つけてほしかった。……鍵をかけなかった手はそれを知っていた。']);   // 2026-11-18 作者と決定：本人も気づいていなかった望みの側に、ここで気づく
     bgm('unravelTrue', 2);
     // 2026-11-17 作者と決定（F）：母を悪者にせず、気づけなかった側の重さで、どこまで来ていたかを後から見せる
-    roofTalk = false; setTalk(false);
+    roofTalk = false; roofHide(); setTalk(false);
     await roofVoid(['ケイが呼んだ先生が来て、その後のことはあまり覚えていない。', '迎えに来た母は何も言わずに帰りの車の中でずっと手を握っていた。', '……母の手が震えていた。', '家に帰ったのはずいぶん遅くだった。']);
     $('#clock').textContent = '';   // 翌朝からは時刻を出さない
     await endScene('rooftop_dawn');
@@ -8919,7 +8950,7 @@
     const ci = $('#cutin'); ci.classList.remove('show'); ci.innerHTML = '';
     $('#getItem').hidden = true;
     $('#sitFig').classList.remove('gone');
-    $('#portrait').classList.remove('show');
+    $('#portrait').classList.remove('show'); roofHide();
     guest = null; guestRender(); talkHold = false;  // その場にいる子（ミオなど）の立ち絵も消す。途中から再開するときは、場面の読み直しでまた出る
     spk.hidden = true; txt.textContent = ''; txt.classList.add('narr'); chs.innerHTML = ''; more.hidden = true;
   }
