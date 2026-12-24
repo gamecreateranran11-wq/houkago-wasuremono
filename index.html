@@ -93,9 +93,9 @@
   /* 屋上の手帳をなぞる：拾って開いた手帳の絵（protag_notebook_front）で、開いた手帳の見開き全体へ寄る（中心 782,580・1.9倍。2026-11-17 作者の指示：2.6倍では枠に対して大きすぎたので、表紙の両端まで枠に収める） */
   .cutin.nbz { pointer-events: auto; }
   .cutin.fade-slow { transition: opacity .7s ease, transform .7s ease; }   /* 2026-11-17：手帳をなぞって部屋の思い返しへ移るときは、手帳も背景と同じ速さで消える */
-  .nbz-in { position: absolute; inset: 0; transform-origin: 50.91% 56.64%; transform: translate(-0.91%, -6.64%) scale(1.9); transition: transform 1.4s cubic-bezier(.3, .6, .2, 1); }
+  .nbz-in { position: absolute; inset: 0; transform-origin: 50.2% 60.06%; transform: translate(-0.2%, -10.06%) scale(2.25); transition: transform 1.4s cubic-bezier(.3, .6, .2, 1); }
   .nbz-in.far { transform: none; transition: none; }
-  .nbz-in.page { transform-origin: 60.22% 55.66%; transform: translate(-10.22%, -5.66%) scale(3); }   /* 2026-12-18 作者の指摘：なぞるときは右ページ（名前の5行と6行目）へ寄る。右ページは絵の x765〜1085・y420〜720、中心 925,570。拾ったときは今まで通り見開き全体（1.9倍） */
+  .nbz-in.page { transform-origin: 58.14% 57.13%; transform: translate(-8.14%, -7.13%) scale(3.4); }   /* 2026-12-23 手帳を生徒手帳の大きさに描き直した（見開き x497〜1045・中心 771,615／右ページ x772〜1015・中心 893,585）。下の古い数字は前の絵のもの */   /* 2026-12-18 作者の指摘：なぞるときは右ページ（名前の5行と6行目）へ寄る。右ページは絵の x765〜1085・y420〜720、中心 925,570。拾ったときは今まで通り見開き全体（1.9倍） */
   .cutin .nbz-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .nbz-row { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .nbz-row::after { content: ""; position: absolute; left: 0; top: 18%; bottom: 14%; width: 0; border-radius: 999px; background: linear-gradient(90deg, rgba(255, 214, 140, 0), rgba(255, 214, 140, .42) 12%, rgba(255, 214, 140, .42) 88%, rgba(255, 214, 140, 0)); box-shadow: 0 0 14px 5px rgba(255, 176, 80, .75);   /* 2026-11-26 作者の指示：押した反応が分かるよう強めの光 */ opacity: 0; transition: width .9s ease, opacity .15s ease; }
@@ -106,9 +106,10 @@
   @keyframes nbzHint { 50% { opacity: 1; } }
   .nbz-row:focus-visible { outline: 1px solid rgba(255, 238, 200, .8); outline-offset: 0; }
   .nbz-row:disabled { cursor: default; }
-  .nbz-cap { position: absolute; left: 0; right: 0; bottom: 6px; margin: 0; text-align: center; font-size: 12px; letter-spacing: .12em; color: #f4ecdd; text-shadow: 0 1px 4px rgba(0, 0, 0, .9); pointer-events: none; transition: opacity .3s; }
+  .nbz-cap { position: absolute; left: 0; right: 0; bottom: 12.5%; margin: 0; text-align: center; font-size: 12px; letter-spacing: .12em; color: #4a2c20; pointer-events: none; transition: opacity .3s; animation: nbzCap 3.2s ease-in-out infinite; }   /* 2026-12-24 作者の指示：白い字は読めないのでこげ茶に。6行目（空白・押せる）に重ねず、その下・指先の上へ。ページの字と見分けられるようにゆっくり点滅 */
+  @keyframes nbzCap { 50% { color: rgba(74, 44, 32, .12); } }
   .nbz-cap.gone { opacity: 0; }
-  @media (prefers-reduced-motion: reduce) { .nbz-in { transition: none; } .nbz-row::after { transition: none; } .nbz-row::before { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .nbz-in { transition: none; } .nbz-row::after { transition: none; } .nbz-row::before, .nbz-cap { animation: none; } }
   .scene.cut .hs, .scene.story .hs { visibility: hidden; }
   .get-item { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: rgba(12, 9, 16, .55); opacity: 0; transition: opacity .25s ease; cursor: pointer; }
   .get-item.show { opacity: 1; }
@@ -1693,7 +1694,7 @@
     $('#scene').classList.add('cut');
   }
   // 屋上の手帳：名前の行に触れてなぞる。done はなぞり終えた子。返り値は子の id か 'blank'（6行目）
-  const NB_ROWS = [['art', 871, 470, 120, 34, -2], ['music', 891, 502, 126, 28, -2], ['library', 880, 532, 96, 22, -2], ['gym', 895, 571, 120, 36, -2], ['infirmary', 909, 615, 138, 30, -2], ['blank', 925, 660, 240, 30, -1]];   // [子, 中心x, 中心y, 長さ, 高さ, 罫線の傾き(度)]。座標は protag_notebook_front（手帳を拾って両手で開いた絵）1536×1024 基準。罫線はほぼ水平（11/01 に手帳の形を床の絵にそろえて描き直した）。名前の位置と横幅は、床に落ちている手帳の絵（protag_notebook_dusk）の字を、ページの四隅を合わせる射影で写して決めた。字そのものはゆがめていない。6人目の行が白い行で、指先がそこに触れている
+  const NB_ROWS = [['art', 881, 495, 112, 32, 0], ['music', 892, 529, 127, 28, 0], ['library', 874, 564, 93, 24, 0], ['gym', 888, 591, 140, 32, 0], ['infirmary', 889, 624, 141, 28, 0], ['blank', 889, 654, 160, 28, 0]];   // 2026-12-23 描き直した絵（nbfront_1223）の位置。罫線は水平   // [子, 中心x, 中心y, 長さ, 高さ, 罫線の傾き(度)]。座標は protag_notebook_front（手帳を拾って両手で開いた絵）1536×1024 基準。罫線はほぼ水平（11/01 に手帳の形を床の絵にそろえて描き直した）。名前の位置と横幅は、床に落ちている手帳の絵（protag_notebook_dusk）の字を、ページの四隅を合わせる射影で写して決めた。字そのものはゆがめていない。6人目の行が白い行で、指先がそこに触れている
   function traceName(done, zoom) {
     const order = NB_ROWS.map(r => r[0]).filter(k => k !== 'blank' && !done.includes(k));
     if (replay) {   // 早送り：記録した名前を使う（この仕組みより前のセーブには記録がないので、上から順に）
@@ -1709,7 +1710,7 @@
       if (zin) {   // 手帳を拾ったときから出ている絵に、なぞるボタンだけを足す（絵は出し直さない）
         zin.querySelectorAll('.nbz-row').forEach(x => x.remove()); el.querySelectorAll('.nbz-cap').forEach(x => x.remove());
         zin.insertAdjacentHTML('beforeend', rowsHtml); el.insertAdjacentHTML('beforeend', '<p class="nbz-cap">名前に触れて、なぞる</p>');
-      } else el.innerHTML = `<div class="nbz-in${zoom ? ' far' : ' page'}"><img src="${imgSrc('protag_notebook_front')}" alt="夕焼けの屋上で、拾った生徒手帳を開いている。右ページに五人の名前が並び、人差し指がページに触れている">${rowsHtml}</div><p class="nbz-cap">名前に触れて、なぞる</p>`;
+      } else el.innerHTML = `<div class="nbz-in${zoom ? ' far' : ' page'}"><img src="${imgSrc('protag_notebook_front')}" alt="夕焼けの屋上で、拾った生徒手帳を開いている。右ページに五人の名前が並び、片手で持って、もう片方の手の指先でページを押さえている">${rowsHtml}</div><p class="nbz-cap">名前に触れて、なぞる</p>`;
       el.classList.add('show', 'nbz'); $('#scene').classList.add('cut');
       if (zin || zoom) requestAnimationFrame(() => requestAnimationFrame(() => { const z = el.querySelector('.nbz-in'); if (z) { z.classList.remove('far'); z.classList.add('page'); } }));   // 見開きから右ページへ寄る。2026-12-18 作者の指示：寄るのは1人目のときだけ。2人目からは、はじめから右ページに寄った絵で出す
       el.querySelectorAll('.nbz-row').forEach(b => b.onclick = ev => {
@@ -1757,10 +1758,10 @@
     ':': '<circle cx="31" cy="36" r="3"/><circle cx="31" cy="80" r="3"/>',
   };
   // 分の十の位・一の位：[左上, 右上, 左下]。2026-11-18 作者の指摘で、元の「17」と同じ傾き（右へ倒れる）・高さ・上端の線にそろえた
-  const PHONE_CELLS = [[[1072.85, 320.6], [1100.85, 323.4], [1061.15, 346.6]], [[1108.85, 324.2], [1136.85, 327.0], [1097.15, 350.2]]];   // 2026-11-18 二度目の指摘：一回り小さく、日付の行と同じパース（右へ下がる線）・「17」と同じ倒れ
+  const PHONE_CELLS = [[[1053.6, 314.4], [1080.6, 316.8], [1043, 338.8]], [[1088.6, 317.6], [1115.6, 320], [1078, 342]]];   /* 2026-12-23 絵を描き直したので測り直した */   // 2026-11-18 二度目の指摘：一回り小さく、日付の行と同じパース（右へ下がる線）・「17」と同じ倒れ
   // 2026-11-18 作者の指示：お母さんの通知（lci_phone2 の一番上）の時刻も、調べた時刻に合わせる（チャイムで巻き戻ったあとに見ても食い違わないように）。「17:」は元の字、分の2桁を重ねる
   // 2026-11-18 三度目の指摘（ずれ・汚れ）：通知の時刻は「17:」も含めて全部消し、5文字（1・7・:・分の2桁）を同じ線で描く。位置は元の「17:02」の字から測った
-  const PHONE_NOTE_CELLS = [[[1194.44, 395.27], [1200.64, 395.98], [1193.76, 400.82]], [[1200.74, 395.99], [1206.94, 396.7], [1200.06, 401.64]], [[1205.85, 396.58], [1212.05, 397.29], [1205.15, 402.3]], [[1212.35, 397.33], [1218.55, 398.04], [1211.65, 403.15]], [[1220.16, 398.22], [1226.36, 398.94], [1219.44, 404.16]]];
+  const PHONE_NOTE_CELLS = [[[1190.78, 396.25], [1197, 396.98], [1190.17, 401.8]], [[1197.1, 396.99], [1203.33, 397.71], [1196.5, 402.64]], [[1202.24, 397.59], [1208.46, 398.32], [1201.61, 403.32]], [[1208.76, 398.36], [1214.99, 399.09], [1208.14, 404.18]], [[1216.6, 399.27], [1222.83, 400.01], [1215.96, 405.22]]];
   function phoneDigits(cells, mm) {
     return cells.map(([TL, TR, BL], i) => {
       // 字の外形 (4,3)-(58,99) を、左上・右上・左下の3点へ写す
@@ -1773,7 +1774,7 @@
     const note = name === 'lci_phone2'
       ? `<g fill="none" stroke="#32302e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity=".95" style="filter: blur(.25px)">${phoneDigits(PHONE_NOTE_CELLS, '17:' + mm)}</g>` : '';
     return `<svg class="clock-hands" viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g fill="none" stroke="#c4bfb6" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity=".85" style="filter: blur(.6px)">${phoneDigits(PHONE_CELLS, mm)}</g>${note}</svg>`;
+      <g fill="none" stroke="#e6e4e4" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity=".85" style="filter: blur(.6px)">${phoneDigits(PHONE_CELLS, mm)}</g>${note}</svg>`;
   }
   // 時計のカットイン：針のない時計の絵に、今の時刻の針を重ねる（座標は ci_clock 画像 1536×1024 基準）
   function clockSVG() {
@@ -6995,15 +6996,19 @@
         } else await say(['貸出記録のノート。『ひとりぶんの椅子』、913.6 ヒ。最後の返却欄だけが空いている。']);   // 2026-12-16 作者の決定：結末を書き換えたミオのノートはなくした（冒頭と結末だけで泣ける話だと見せられないため）
       },
       async shelf() {
-        showCut('lci_shelf');
+        showCut(R.taken.key ? 'lci_shelf2' : 'lci_shelf');   // lci_shelf2＝並べ直した後（すき間の奥の板に、継ぎ目だけの閉じたふた）。lci_shelf_open＝ふたを押して開けた所（くぼみに鍵と札）   // 2026-12-23：並べ直す前（ばらばら・すき間は右端）と後（請求記号の順・すき間は「ヒ」の場所）の2枚
         const lp = R.loop;
         // 並べ直したことがあれば、チャイムで時間が戻っても、並べ方は覚えている
         if (R.know.has('sorted')) {
           if (!R.taken.key) {
             R.taken.key = true;
-            await say(['並べ方はもう覚えている。背のラベルの順に本を入れ替えていく。',
-                       '……すき間が『ひとりぶんの椅子』のあるはずの場所に戻った。奥の棚板のフックに閉架書庫の鍵が掛かっている。']);
+            await say(['並べ方はもう覚えている。背のラベルの順に本を入れ替えていく。']);
+            showCut('lci_shelf2');
+            await say(['……すき間が『ひとりぶんの椅子』のあるはずの場所に戻った。']);
+            showCut('lci_shelf_open');
+            await say(['奥の板を押すと、小さなふたが開いた。閉架書庫の鍵が掛かっている。']);
             if (!R.know.has('diary')) await gotItem('stackKey');   // 書庫の中はもう見たので、鍵は掛けたままにしておく
+            showCut('lci_shelf2');
             await tick(); return;
           }
           // 2026-12-16 作者の決定：ミオのノートはなくした（再度調べたときの新情報が要るなら別に考える）
@@ -7029,12 +7034,16 @@
           await tick(); return;
         }
         R.know.add('sorted'); R.seen.add('sorted'); R.taken.key = true;
+        showCut('lci_shelf2');
         await say(['最後の一冊を差し込んで棚を眺めた。', '……すき間は『ひとりぶんの椅子』のあるはずの場所に戻った。913.6 ヒ。',
                    '背のラベルの下に鉛筆で書いた小さな字が一冊に一文字ずつ。左から読むと、「あ・な・の・お・く・に・か・ぎ」。',
-                   '……穴の奥に、鍵。図書委員にだけ分かる鍵のありかの覚え書きだ。',
-                   'すき間に手を差し込むと、奥の棚板の裏に小さなフック。古い鍵が一本掛かっていた。札に「閉架書庫」。',
+                   '……穴の奥に、鍵。',   // 2026-12-23 作者の指示：図書委員の覚え書きだと分かる一文は消した。穴＝本のすき間。その奥の板に、押すと開く小さなふた（閉じていると継ぎ目だけ）。中の浅いくぼみに鍵。機械の仕掛けで、超常現象ではない
+                   '棚の穴といえば、本が一冊抜けたこのすき間だ。', 'すき間の奥の板に、細い継ぎ目が四角く走っている。']);
+        showCut('lci_shelf_open');
+        await say(['継ぎ目の内側を押すと、かちりと音がして、小さなふたが手前に開いた。', '浅いくぼみに鍵が一本掛かっている。札に「閉架書庫」。',
                    '誰かがこのすき間を見なくて済むように周りの本を詰めて隠していたのかもしれない。']);
         if (!R.know.has('diary')) await gotItem('stackKey');
+        showCut('lci_shelf2');   // 鍵を取って、ふたを閉めた
         await tick();
       },
       async notice() {
@@ -7060,9 +7069,8 @@
           } else await say(['「ツムギへ　ごめんね」。貼り出された紹介文の中に、ずっと隠れていた言葉。']);
           return;
         }
-        if (!first) await say(['隣の当番表では「水野」の名前だけが黒いペンで塗りつぶされていた。',
-                               // 2章の黒板の溝のプログラム（連弾の行に二本線）を見ていれば
-                               ...(knewMusic('board') && !R.seen.has('halLine') && R.seen.add('halLine') ? ['（音楽室のプログラムでも二人の名前に線が引かれていた。……でも、あの線の下の名前はまだ読めた）'] : [])]);
+        // 2026-12-23 作者の決定：当番表の塗りつぶしはなくし、5章の当番表と同じ名前の7月分にした（名前に引かれた線を音楽室のプログラムと重ねる一文も、塗りつぶしがなくなったので外した）
+        if (!first) await say(['隣には7月の当番表。毎週火曜の欄に「水野」の名前がある。', '……今日の当番も「水野」だ。']);
       },
       async trash() {
         if (!R.taken.trash) {
@@ -7088,7 +7096,7 @@
         showCut('lci_door');
         if (R.know.has('diary')) {
           if (!R.seen.has('diary')) {
-            if (!R.items.has('stackKey')) { await say(['鍵穴の錠。……鍵は913の棚の奥のフックに掛かっているはずだ。']); return; }
+            if (!R.items.has('stackKey')) { await say(['鍵穴の錠。……鍵は913の棚の奥のふたの中にあるはずだ。']); return; }
             R.seen.add('diary'); await say(['鍵を差し込んで回す。']); lockClick();
             await say(['閉架書庫の中。段ボールの学級日誌。6月9日のページだけが途中まで破られている。', '余白に写された言葉。「いてもいなくても同じ」']);
             return;
@@ -7121,7 +7129,7 @@
                    '書かれていた言葉はページの余白に誰かの細い字で小さく写してあった。',
                    '「いてもいなくても同じ」']);   // 2026-12-17 作者と決定：挟まった貸出カードの一文はなくした（意図がなく、手がかりにもなっていない）
         R.know.add('diary'); R.seen.add('diary'); R.items.delete('stackKey'); render();
-        await say(['鍵は抜いて、913の棚の奥のフックに戻した。']);   // 2026-11-20：使ったら持たない（扉の横の貼り紙「鍵は使い終わったら、いつもの棚の奥へ」）
+        await say(['鍵は抜いて、913の棚の奥のふたの中に戻した。']);   // 2026-11-20：使ったら持たない（扉の横の貼り紙「鍵は使い終わったら、いつもの棚の奥へ」）
         await tick();
       },
       async desk() {
@@ -7139,7 +7147,7 @@
           R.know.add('phone'); await tick();
         } else if (!R.know.has('homeMsg')) {
           R.know.add('homeMsg');
-          await say(['見ないようにしていたのに、スマホがまた光ると、つい目が行ってしまった。', '今度は名前の出る通知だった。', '「お母さん：今日も遅くなるね。夕飯は冷蔵庫に入ってるよ。ユキちゃんによろしく」',
+          await say(['見ないようにしていたのに、スマホがまた光ると、つい目が行ってしまった。', '今度は名前の出る通知だった。', '「お母さん：今日も遅くなるね。夕飯は冷蔵庫に入ってるよ」',
                      '名前のない通知の列の一番上にお母さんからの通知。……開かれないままロック画面に残っている。', '（……人のスマホをまた見てしまった）', '画面から目をそらした。']);
           await tick();
         } else await say(['机の上のスマホ。画面は見ないようにした。', 'それでも、震えるたびに通知が増えていくのは分かった。お母さんからの「夕飯は冷蔵庫に」にも、返事はないままなのだろう。']);
