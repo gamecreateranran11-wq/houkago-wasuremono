@@ -482,6 +482,16 @@
     .extras .btn { font-size: 19px; }
     .extras .btn .sub { font-size: 15px; }
   }
+  /* PC：メニューの枠を題名の高さに引き伸ばさず、中身の量に合わせる（ボタンが増えれば伸びる）。横幅も中身に合わせて詰める（2026-12-26 作者） */
+  @media (min-width: 768px) { .title-side { align-self: flex-start; } }
+  @media (min-width: 768px) and (min-height: 700px) { .title-card { max-width: 560px; } }
+  @media (min-width: 1400px) and (min-height: 1000px) { .title-card { max-width: 660px; } }
+  /* ボタンが7つ以上のときは、横幅を戻して行間を詰め、1画面に収める */
+  @media (min-width: 768px) and (min-height: 700px) and (max-height: 999px) {
+    .title-card:has(.title-side > button:nth-of-type(7)) { max-width: 640px; }
+    .title-side:has(> button:nth-of-type(7)) { gap: 8px; }
+    .title-side:has(> button:nth-of-type(7)) .btn { padding-top: 5px; padding-bottom: 5px; }
+  }
   .title-side .btn .sub { display: block; font-size: 12px; font-weight: 400; opacity: .8; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
   .shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -3963,9 +3973,9 @@
     // 終わった周回の古い途中（保健室18:15など）がタイトルに残っていた。締めくくったら、この周回はもう保存しない
     if (R) R.over = true;
   }
-  // 本実装版に切り替えるときは RELEASE を true にする：タイトルの「試作版　第一章〜」をやめて「ver 〇〇」を小さく出し、
+  // 本実装版に切り替えるときは RELEASE を true にする：タイトルの「試作版　第一章〜」をやめて、同じ場所（メニューの上）に「ver 〇〇」を小さく出し、
   // GOOD の結末の「（屋上への道は、製品版で開きます）」を消す（屋上・TRUE の場面ができてから）
-  const RELEASE = false, VERSION = '1.0';
+  const RELEASE = false, VERSION = RELEASE ? '1.0' : '0.9';   // 試作版は 0.9（遊び方の記録で、正式版と分けるため）
   /* ---------- 遊び方の記録（正式リリース用。同意した人だけ。名前・選んだ文・自由入力は送らない） ---------- */
   const TELEMETRY_URL = 'https://script.google.com/macros/s/AKfycbwhibSWXPMC7iAH-braaS1qTjKDtMkiErBQtg7_F8e9s2XBxNajflSLkMyWpjH1Nd3h/exec';   // 2026-11-02 作者が作った受け取り口（スマホ用コード。記録用のスプレッドシートは作者のドライブに自動で作られる）   // Google Apps Script のウェブアプリの URL（https://script.google.com/macros/s/…/exec）。空なら何も送らない
   const telOn = () => !!TELEMETRY_URL && P.telemetry === true;
@@ -9082,7 +9092,7 @@
     openOverlay(`<h1 class="vtitle">放課後の<span>わすれもの</span></h1>
       <p class="tap-hint" id="tapHint"${splash ? '' : ' hidden'}>画面をタップしてください</p>
       <div class="title-side${splash ? ' later' : ''}" id="titleMenu"${splash ? ' hidden' : ''}>
-        ${RELEASE ? '' : `<p class="eyebrow">試作版　第一章〜第${'一二三四五'[ORDER.length - 1]}章</p>`}
+        ${RELEASE ? `<p class="note ver">ver ${VERSION}</p>` : `<p class="eyebrow">試作版　第一章〜第${'一二三四五'[ORDER.length - 1]}章</p>`}
         ${Object.keys(P.cur.results).length ? `<p class="note">この周回の記録　${runRecord()}</p>` : ''}
         ${save ? `<button type="button" class="btn primary" id="tCont">前回のつづきから<span class="sub">${save.label || saveLabel(save.run)}${save.resume ? '・会話の途中' : ''}</span></button>` : ''}
         ${roof ? `<button type="button" class="btn primary" id="tRoof">前回のつづきから<span class="sub">屋上・18:30</span></button>` : ''}
@@ -9100,7 +9110,6 @@
         <button type="button" class="btn-reset" id="tWipe">プレイデータをリセット</button>
         <p class="note">この作品には、自傷・自死をほのめかす描写・事故死・いじめ・罵倒や暴言・家庭や部活動での心理的虐待（体罰を含む）を示唆する表現が含まれます。</p>
         <p class="note">この作品はフィクションです。実在の人物・団体・学校・サービスとは関係ありません。</p>
-        ${RELEASE ? `<p class="note ver">ver ${VERSION}</p>` : ''}
       </div>`, 'title-screen' + (splash ? '' : ' menu'), 'ov-card title-card');
     // 進み具合（終えた教室の数）に合わせて、タイトルの絵の時刻を変える（16:00→18:30）
     const TITLE_IMG = ['title', 'title_1630', 'title_1700', 'title_1730', 'title_1800', 'title_1830'];
