@@ -557,7 +557,6 @@
   .ost-row.bonus { margin-top: 8px; border-style: dashed; border-color: var(--gold); }
   .ost-row.bonus .no { color: var(--gold); font-size: 10px; letter-spacing: .05em; }
   .ost-row .ttl { font-family: var(--serif); font-size: 15px; }
-  .ost-row .ttl small { font-family: var(--hand); font-size: 11px; color: var(--gold); margin-left: 6px; border: 1px solid var(--gold); border-radius: 3px; padding: 0 4px; vertical-align: 2px; }
   .ost-row .st { font-size: 12px; color: var(--muted); min-width: 4.5em; text-align: right; }
   .ost-row.on { border-color: var(--akane); background: #1d1620; }
   .ost-row.on .st { color: var(--akane); }
@@ -892,7 +891,6 @@
   .ost-row:hover { border-color: var(--line); border-left-color: var(--blue); }
   .ost-row.locked:hover { border-left-color: var(--line); background: #efe7d6; }
   .ost-row.bonus { border-style: solid; border-left-color: var(--gold); }
-  .ost-row .ttl small { border-radius: 0; }
   .ach-row.on .ach-mark { color: var(--akane); }
   .ach-row.x { border-color: var(--line); border-left-color: var(--gold); box-shadow: none; background: #ebe2cd; }
   .ach-row.x .ttl, .ach-row .x-msg, .ach-note, .ach-x-note { color: var(--gold); }
@@ -9775,7 +9773,7 @@
     $('#setBack').onclick = () => showTitle();
   }
   /* ---------- サウンドトラック（BAD以外の結末＝NORMAL・GOOD・TRUEのどれかを初めて見ると、タイトルに出る。ボーナストラックはTRUEの後） ---------- */
-  // [曲, 題, 版の印]。ゲームの中で流れる順に並べる。『放課後』はソウタとハルの連弾曲。ソロなどの版は、題の後の印で分かるようにする
+  // [曲, 題, 版の印]。ゲームの中で流れる順に並べる。『放課後』はソウタとハルの連弾曲。ソロなどの版は、題の後に（ソロ）のように、曲名と同じ字で書く
   const OST = [
     ['title', '夕映えの校舎', ''],
     ['explore', '暮れなずむ窓辺', ''],
@@ -9809,7 +9807,7 @@
       <p class="note">聴いた曲　${got} / ${list.length}　　押すと流れ、もう一度押すと止まります。</p>
       <div class="ost">${list.map(([k, ttl, ver], i) => ostHeard(k)
         ? `<button type="button" class="ost-row${k === 'sotaDuet' ? ' bonus' : ''}" data-k="${k}"><span class="no">${k === 'sotaDuet' ? 'BONUS' : String(i + 1).padStart(2, '0')}</span>
-            <span class="ttl">『${ttl}』${ver ? `<small>${ver}</small>` : ''}</span><span class="st"></span></button>`
+            <span class="ttl">『${ttl}』${ver ? `（${ver}）` : ''}</span><span class="st"></span></button>`
         : `<div class="ost-row locked"><span class="no">${String(i + 1).padStart(2, '0')}</span><span class="ttl">？？？</span><span class="st"></span></div>`).join('')}</div>
       <div class="row"><button type="button" class="btn primary" id="oBack">戻る</button></div>`);
     const draw = () => card.querySelectorAll('.ost-row[data-k]').forEach(b => {
